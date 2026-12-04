@@ -110,6 +110,21 @@
   }
   td { padding: 12px 12px 12px 0; border-bottom: 1px solid var(--border); vertical-align: top; }
   th.num, td.num { text-align: right; }
+  /* Sortable headers: click cycles first order, reversed, then fund priority. */
+  .sort-btn {
+    font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit;
+    background: none; border: 0; padding: 0; margin: 0; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
+  }
+  th.num .sort-btn { flex-direction: row-reverse; }
+  .sort-btn:hover, th[aria-sort] .sort-btn { color: var(--text); }
+  .sort-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+  .sort-btn i { font-style: normal; width: 1ch; text-align: center; opacity: 0; transition: opacity .15s; }
+  .sort-btn i::before { content: '\2195'; }
+  .sort-btn:hover i, .sort-btn:focus-visible i { opacity: .55; }
+  th[aria-sort] .sort-btn i { opacity: 1; color: var(--accent); }
+  th[aria-sort="ascending"] .sort-btn i::before { content: '\2191'; }
+  th[aria-sort="descending"] .sort-btn i::before { content: '\2193'; }
   td.num { font: 500 14px/1.6 var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
   td.item { font-weight: 600; min-width: 190px; }
   td.item small { display: block; font-weight: 400; color: var(--muted); font-size: 13px; }
@@ -208,7 +223,7 @@
     <p class="card-sub">Fixed bookings come first. After the St. Thomas buggy was paid from it, the fund runs out just short of the end of transport.</p>
     <table id="alloc">
       <thead><tr>
-        <th>Item</th><th class="num">Still to pay</th><th class="num">Covered by fund</th><th class="num">Not yet funded</th><th>When</th><th class="notes">Notes</th>
+        <th data-sort="item"><button type="button" class="sort-btn">Item<i aria-hidden="true"></i></button></th><th class="num" data-sort="due"><button type="button" class="sort-btn">Still to pay<i aria-hidden="true"></i></button></th><th class="num" data-sort="fund"><button type="button" class="sort-btn">Covered by fund<i aria-hidden="true"></i></button></th><th class="num" data-sort="gap"><button type="button" class="sort-btn">Not yet funded<i aria-hidden="true"></i></button></th><th data-sort="when"><button type="button" class="sort-btn">When<i aria-hidden="true"></i></button></th><th class="notes">Notes</th>
       </tr></thead>
       <tbody></tbody>
       <tfoot></tfoot>
@@ -269,17 +284,17 @@
 
   /* ── Figures ─────────────────────────────────────────────────────────── */
   const ALLOCATION = [
-    { id: 'airbnb',     item: 'Miami Airbnb',                 sub: '24 Dec to 3 Jan',                     due: 55817, fund: 55817, when: '11 Dec' },
-    { id: 'arlo',       item: 'Arlo SoHo',                    sub: '3 rooms, 2 nights',                   due: 23598, fund: 23598, when: '15 Dec' },
-    { id: 'row',        item: 'Row NYC',                      sub: '3 rooms, 3 nights',                   due: 40598, fund: 40598, when: '5 and 10 Jan' },
-    { id: 'fees',       item: 'Hotel fees and FX buffer',     sub: 'Paid at check-in',                    due: 4527,  fund: 4527,  when: '22 Dec, 10 Jan' },
-    { id: 'transport',  item: 'Transport',                    sub: 'Turo Tesla, extension and charging',  due: 20182, fund: 19115.19, when: '17 Dec' },
-    { id: 'excursions', item: 'Excursions',                   sub: 'Puerto Plata buggy reserved; St. Thomas buggy paid from the fund', due: 3658, fund: 0, when: 'Viator 3 Jan' },
-    { id: 'daily',      item: 'Daily spend',                  sub: '15 land days at R5,000; onboard spending prepaid', due: 75000, fund: 0, when: 'During the trip' },
-    { id: 'phones',     item: 'Two iPhones',                  sub: 'Pro Max 512GB and Duo 256GB',         due: 61840, fund: 0,     when: 'During the trip' },
-    { id: 'discretionary', item: 'Other discretionary spending', sub: 'In addition to phones; daily spend separate', due: 50000, fund: 0, when: 'During the trip' },
-    { id: 'allowance',  item: 'Unam’s allowance',        sub: '',                                    due: 5000,  fund: 0,     when: 'During the trip' },
-    { id: 'data',       item: 'Prepaid data',                 sub: '',                                    due: 540,   fund: 0,     when: 'December' }
+    { id: 'airbnb',     item: 'Miami Airbnb',                 sub: '24 Dec to 3 Jan',                     due: 55817, fund: 55817, when: '11 Dec', whenDate: '2026-12-11' },
+    { id: 'arlo',       item: 'Arlo SoHo',                    sub: '3 rooms, 2 nights',                   due: 23598, fund: 23598, when: '15 Dec', whenDate: '2026-12-15' },
+    { id: 'row',        item: 'Row NYC',                      sub: '3 rooms, 3 nights',                   due: 40598, fund: 40598, when: '5 and 10 Jan', whenDate: '2027-01-05' },
+    { id: 'fees',       item: 'Hotel fees and FX buffer',     sub: 'Paid at check-in',                    due: 4527,  fund: 4527,  when: '22 Dec, 10 Jan', whenDate: '2026-12-22' },
+    { id: 'transport',  item: 'Transport',                    sub: 'Turo Tesla, extension and charging',  due: 20182, fund: 19115.19, when: '17 Dec', whenDate: '2026-12-17' },
+    { id: 'excursions', item: 'Excursions',                   sub: 'Puerto Plata buggy reserved; St. Thomas buggy paid from the fund', due: 3658, fund: 0, when: 'Viator 3 Jan', whenDate: '2027-01-03' },
+    { id: 'daily',      item: 'Daily spend',                  sub: '15 land days at R5,000; onboard spending prepaid', due: 75000, fund: 0, when: 'During the trip', whenDate: '2026-12-22' },
+    { id: 'phones',     item: 'Two iPhones',                  sub: 'Pro Max 512GB and Duo 256GB',         due: 61840, fund: 0,     when: 'During the trip', whenDate: '2026-12-22' },
+    { id: 'discretionary', item: 'Other discretionary spending', sub: 'In addition to phones; daily spend separate', due: 50000, fund: 0, when: 'During the trip', whenDate: '2026-12-22' },
+    { id: 'allowance',  item: 'Unam’s allowance',        sub: '',                                    due: 5000,  fund: 0,     when: 'During the trip', whenDate: '2026-12-22' },
+    { id: 'data',       item: 'Prepaid data',                 sub: '',                                    due: 540,   fund: 0,     when: 'December', whenDate: '2026-12-18' }
   ];
   const GAP_SOURCES = [
     { id: 'gap-variable', item: 'Normal variable budget, 19 Dec to 18 Jan', sub: 'Largely unspent at home while we are away', amount: 60000, approx: true },
@@ -332,8 +347,10 @@
   });
 
   const allocBody = document.querySelector('#alloc tbody');
-  ALLOCATION.forEach(row => {
+  const allocRows = [];
+  ALLOCATION.forEach((row, index) => {
     const tr = el('tr');
+    allocRows.push({ tr, index, item: row.item, due: row.due, fund: row.fund, gap: row.due - row.fund, when: row.whenDate });
     const when = el('td', 'when', row.when);
     when.dataset.label = 'When';
     tr.append(itemCell(row), numCell('Still to pay', row.due), numCell('Covered by fund', row.fund),
@@ -344,6 +361,34 @@
   allocFoot.append(el('td', 'item', 'Total'), numCell('Still to pay', totalDue), numCell('Covered by fund', totalFund),
     numCell('Not yet funded', totalGap, { pill: true }), el('td'), el('td'));
   document.querySelector('#alloc tfoot').appendChild(allocFoot);
+
+  /* Sorting: each header click cycles its first order (A to Z and earliest
+     first for text and dates, largest first for amounts), then the reverse,
+     then back to the fund-priority order above. Rows are moved, not rebuilt,
+     so notes being typed keep their text and focus. */
+  const sortHeaders = [...document.querySelectorAll('#alloc th[data-sort]')];
+  const NUMERIC_SORT = new Set(['due', 'fund', 'gap']);
+  let sortKey = null, sortDir = 0; // 0 priority order, 1 first order, 2 reversed
+  function applySort() {
+    const firstAsc = !NUMERIC_SORT.has(sortKey);
+    const asc = sortDir === 1 ? firstAsc : !firstAsc;
+    const rows = allocRows.slice().sort((a, b) => {
+      if (!sortDir) return a.index - b.index;
+      const x = a[sortKey], y = b[sortKey];
+      const c = typeof x === 'string' ? x.localeCompare(y, 'en-ZA') : x - y;
+      return (asc ? c : -c) || a.index - b.index;
+    });
+    rows.forEach(r => allocBody.appendChild(r.tr));
+    sortHeaders.forEach(th => {
+      if (sortDir && th.dataset.sort === sortKey) th.setAttribute('aria-sort', asc ? 'ascending' : 'descending');
+      else th.removeAttribute('aria-sort');
+    });
+  }
+  sortHeaders.forEach(th => th.querySelector('button').addEventListener('click', () => {
+    if (th.dataset.sort === sortKey) sortDir = (sortDir + 1) % 3;
+    else { sortKey = th.dataset.sort; sortDir = 1; }
+    applySort();
+  }));
 
   const gapBody = document.querySelector('#gap tbody');
   const opening = el('tr');
