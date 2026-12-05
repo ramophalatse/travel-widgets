@@ -523,7 +523,7 @@
         <span class="display-val" id="total-display-val">·</span>
         <span class="edit-icon">✎</span>
       </div>
-      <input type="number" id="total-input" value="340760" min="0" step="500" style="display:none">
+      <input type="number" id="total-input" value="346290.11" min="0" step="500" style="display:none">
       <div class="input-hint" id="total-hint" style="display:none">Press Enter to confirm</div>
     </div>
     <div class="metric metric-editable" id="paid-metric" title="Click to edit">
@@ -547,11 +547,11 @@
 
   <div class="control-row">
     <span class="control-label">Contribution on each funding date</span>
-    <input type="range" id="monthly" min="0" max="120000" step="50" value="65900" aria-label="Contribution on each funding date">
-    <span class="control-value" id="monthly-out">R65,900</span>
+    <input type="range" id="monthly" min="0" max="120000" step="50" value="67550" aria-label="Contribution on each funding date">
+    <span class="control-value" id="monthly-out">R67,550</span>
   </div>
 
-  <p class="context-note"><label><input type="checkbox" id="variable-offset"> Include the assumed R60,000 variable-budget offset on 19 December</label><br>Unchecked by default because availability is not yet confirmed. With this offset, R45,900 on each of the three funding dates covers the current estimate. Tshiamo's expected contribution is excluded.</p>
+  <p class="context-note"><label><input type="checkbox" id="variable-offset"> Include the assumed R60,000 variable-budget offset on 19 December</label><br>Unchecked by default because availability is not yet confirmed. With this offset, R47,550 on each of the three funding dates covers the current estimate. Tshiamo's expected contribution is excluded.</p>
 
   <div class="table-wrap">
     <table>
@@ -571,10 +571,10 @@
 
   <div class="verdict ok" id="verdict"></div>
 
-  <p class="context-note">Agreed daily allowance: 15 land days at R5,000 = R75,000 (22 Dec to 2 Jan; 11 to 13 Jan). Onboard NCL Aqua spending is prepaid and budgeted at zero. Check actual meals and transfers on 3 and 10 January against existing allowances; no full daily allowance is added. Phones are R61,840 plus R50,000 other discretionary spending. The iPad mini and Watch Ultra are excluded. Cruise and flights are paid. Daily spend, phones, discretionary spending and Unam&rsquo;s allowance are reserved at fly-out, rather than treated as actual payments on that date. No new January savings are counted: January bookings must be funded before departure. The slider is a scenario, not an agreed or verified affordable savings commitment. Excursion and hotel payment dates remain planning placeholders where unconfirmed. Line by line detail is on the <a href="trip-fund.html">trip fund page</a>.</p>
+  <p class="context-note">Agreed daily allowance: 15 land days at R5,000 = R75,000 (22 Dec to 2 Jan; 11 to 13 Jan). Onboard NCL Aqua spending is prepaid and budgeted at zero. Check actual meals and transfers on 3 and 10 January against existing allowances; no full daily allowance is added. Phones are R61,840 (R64,004 with the projected 3.5% card FX loading) plus R50,000 other discretionary spending. Dollar-billed card charges include that projected loading, and the Airbnb a projected R125 card fee, until statements confirm them. The iPad mini and Watch Ultra are excluded. Cruise and flights are paid. Daily spend, phones, discretionary spending and Unam&rsquo;s allowance are reserved at fly-out, rather than treated as actual payments on that date. No new January savings are counted: January bookings must be funded before departure. The slider is a scenario, not an agreed or verified affordable savings commitment. Excursion and hotel payment dates remain planning placeholders where unconfirmed. Line by line detail is on the <a href="trip-fund.html">trip fund page</a>.</p>
 
   <footer>
-    <span>Figures in ZAR · Working estimate 22 October 2026 · Bookings R16.50/USD; phones R16.52/USD · Fees and final excursion costs to verify</span>
+    <span>Figures in ZAR · Working estimate 5 December 2026 · Bookings R16.50/USD; phones R16.52/USD; card charges plus a projected 3.5% FX loading · Fees and final excursion costs to verify</span>
     <span id="footer-rate">·</span>
   </footer>
 
@@ -584,23 +584,24 @@
 const FMT = v => 'R\u202f' + Math.round(v).toLocaleString('en-ZA');
 const FUNDING_DATES = [new Date(2026, 9, 19), new Date(2026, 10, 19), new Date(2026, 11, 19)];
 const FLYOUT = new Date(2026, 11, 21);
-const LS = 'nyc-miami-savings-v10';
-// v9 held the pre-22 Oct defaults; carry its settings forward but not those two figures.
-const LS_PREVIOUS = 'nyc-miami-savings-v9';
-const PREVIOUS_DEFAULTS = { total: '348185', paid: '150546' };
+const LS = 'nyc-miami-savings-v11';
+// v10 held the 22 Oct defaults; carry its settings forward but not those figures.
+const LS_PREVIOUS = 'nyc-miami-savings-v10';
+const PREVIOUS_DEFAULTS = { total: '340760', paid: '143655', monthly: '65900' };
 
+// Dollar-billed card charges carry a projected 3.5% FX loading; the Airbnb a projected R125 card fee.
 const PAYMENTS = [
-  { label: 'Miami Airbnb', amount: 55817, due: new Date(2026, 11, 11) },
-  { label: 'Arlo SoHo', amount: 23598, due: new Date(2026, 11, 15) },
-  { label: 'Turo Tesla, extension and charging', amount: 20182, due: new Date(2026, 11, 17) },
+  { label: 'Miami Airbnb', amount: 55942, due: new Date(2026, 11, 11) },
+  { label: 'Arlo SoHo', amount: 24424.93, due: new Date(2026, 11, 15) },
+  { label: 'Turo Tesla, extension and charging', amount: 20888.37, due: new Date(2026, 11, 17) },
   { label: 'Prepaid data', amount: 540, due: new Date(2026, 11, 18) },
   { label: 'Reserve daily spend, 15 land days at R5,000', amount: 75000, due: new Date(2026, 11, 21) },
-  { label: 'Two iPhones, Pro Max 512GB and Duo 256GB', amount: 61840, due: new Date(2026, 11, 21) },
+  { label: 'Two iPhones, Pro Max 512GB and Duo 256GB', amount: 64004.40, due: new Date(2026, 11, 21) },
   { label: 'Other discretionary spending, excluding phones', amount: 50000, due: new Date(2026, 11, 21) },
   { label: 'Unam\u2019s allowance', amount: 5000, due: new Date(2026, 11, 21) },
-  { label: 'Hotel fees and FX buffer', amount: 4527, due: new Date(2026, 11, 22) },
-  { label: 'Viator Puerto Plata buggy tour, 2 bookings charged automatically', amount: 3658, due: new Date(2027, 0, 3) },
-  { label: 'Row NYC', amount: 40598, due: new Date(2027, 0, 5) },
+  { label: 'Hotel fees and FX buffer', amount: 4685.45, due: new Date(2026, 11, 22) },
+  { label: 'Viator Puerto Plata buggy tour, 2 bookings charged automatically', amount: 3786.03, due: new Date(2027, 0, 3) },
+  { label: 'Row NYC', amount: 42018.93, due: new Date(2027, 0, 5) },
 ];
 
 const PAYMENTS_DEFAULT_TOTAL = PAYMENTS.reduce((s, p) => s + p.amount, 0);
@@ -689,7 +690,7 @@ function render() {
   const offset = document.getElementById('variable-offset').checked ? 60000 : 0;
   if (offset) events.push({ date: new Date(2026, 11, 19), credit: offset, label: 'Assumed variable-budget offset, counted once' });
   const adjustment = totalNeeded - PAYMENTS_DEFAULT_TOTAL;
-  if (adjustment) events.push({ date: FLYOUT, payment: adjustment, label: 'Scenario adjustment to trip reserve' });
+  if (Math.abs(adjustment) >= 0.5) events.push({ date: FLYOUT, payment: adjustment, label: 'Scenario adjustment to trip reserve' });
   events.sort((a, b) => a.date - b.date || (a.payment != null) - (b.payment != null));
 
   let balance = already;
