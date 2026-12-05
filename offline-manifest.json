@@ -1,6 +1,6 @@
 {
-  "revision": "2026-11-05-214",
-  "bytes": 87661364,
+  "revision": "2026-12-05-217",
+  "bytes": 87697589,
   "files": [
     "cape-town-itinerary.html",
     "europe-itinerary.html",
@@ -14,6 +14,9 @@
     "trip-itinerary.html",
     "trip-playback.html",
     "trip-savings-schedule.html",
+    "assets/brand/app-icon-192.png",
+    "assets/brand/app-icon-512.png",
+    "assets/brand/app-icon-maskable-512.png",
     "assets/brand/apple-touch-icon.png",
     "assets/brand/favicon-180-dark.png",
     "assets/brand/favicon-180-light.png",
