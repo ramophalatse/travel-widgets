@@ -555,7 +555,7 @@ const LIBS = {
 };
 const TRIP_START = new Date(2026, 11, 21), TRIP_END = new Date(2027, 0, 15);
 const PACE = { title: 7, route: 14, leg: 8, day: 7, dayRow: .35, dayMax: 10, photo: 6.5, photoExtra: 3, text: 4.5, textExtra: 2.5, flight: 8, ticket: 8, goalExtra: 1.5, finale: 12, recap: 8.5 };
-const SPEEDS = [{ v: .75, label: 'Relaxed' }, { v: 1, label: 'Normal' }, { v: 1.5, label: 'Brisk' }];
+const SPEEDS = [{ v: .5, label: 'Leisurely' }, { v: .75, label: 'Relaxed' }, { v: 1, label: 'Normal' }, { v: 1.5, label: 'Brisk' }];
 // Sentences that carry an amount, hidden while costs are off.
 const MONEY = /(?:\bR\s?\d|\$\s?\d|\d\s?pp\b|\bUSD\b|\bZAR\b)/i;
 // Getting-there rows: walks, trains, drives, check-ins. Kept in Full, skipped in Highlights.
@@ -987,10 +987,18 @@ function familyIntro(intro) { return intro.split(/\s+·\s+/).filter(p => !MONEY.
 const S = {
   model: null, scenes: [], starts: [], total: 0, i: 0, t: 0, playing: false, ready: false, started: false,
   mode: store.get(KEYS.mode, 'full') === 'highlights' ? 'highlights' : 'full',
-  speedIdx: clamp(Number(store.get(KEYS.speed, 1)) || 0, 0, 2) | 0,
+  speedIdx: speedIdxFrom(store.get(KEYS.speed, 1)),
   costs: false, view: null
 };
 const speed = () => SPEEDS[S.speedIdx].v;
+// Saved as the speed itself. Older saves held a list position from the
+// Relaxed/Normal/Brisk list (0, 1, 2), so 0 and 2 map back to those speeds;
+// 1 meant Normal, which is also the value 1.
+function speedIdxFrom(saved) {
+  const n = Number(saved), v = n === 0 ? .75 : n === 2 ? 1.5 : n;
+  const i = SPEEDS.findIndex(x => x.v === v);
+  return i >= 0 ? i : SPEEDS.findIndex(x => x.v === 1);
+}
 
 function buildScenes(mode) {
   const m = S.model, out = [{ type: 'title', key: 'title' }, { type: 'route', key: 'route' }];
@@ -2056,7 +2064,7 @@ function setMode(mode, quiet) {
 }
 function cycleSpeed() {
   const u = S.t * speed();
-  S.speedIdx = (S.speedIdx + 1) % SPEEDS.length; store.set(KEYS.speed, S.speedIdx);
+  S.speedIdx = (S.speedIdx + 1) % SPEEDS.length; store.set(KEYS.speed, SPEEDS[S.speedIdx].v);
   S.t = u / speed();
   layoutTimeline(); buildTimelineUI(); syncToggles();
   toast(SPEEDS[S.speedIdx].label + ' · ' + SPEEDS[S.speedIdx].v + 'x · ' + fmtRun(S.total));
