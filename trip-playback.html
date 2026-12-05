@@ -286,6 +286,96 @@ body.costs .v-family{display:none !important;}
 .fin-line{font-family:var(--serif);font-weight:600;font-size:calc(var(--u)*2);letter-spacing:-.02em;margin-top:calc(var(--u)*2.4);max-width:70vw;text-wrap:balance;}
 .fin-actions{display:flex;gap:calc(var(--u)*1.1);margin-top:calc(var(--u)*2.2);flex-wrap:wrap;justify-content:center;}
 
+/* ── Day recap ────────────────────────────────────────────────────────
+   A closing slide between one day and the next. Four layouts rotate so no
+   two days in a row close the same way; each ends on a dusk wash and an
+   "up next" card, so the next day's title arrives as a handover. */
+.s-recap{background:#05080b;}
+.rc-dusk{position:absolute;inset:0;pointer-events:none;opacity:var(--dusk,0);background:linear-gradient(180deg,rgba(23,20,64,.55) 0%,rgba(91,33,120,.24) 55%,rgba(234,88,12,.22) 100%);}
+.rc-title{font-family:var(--serif);font-weight:800;font-size:calc(var(--u) * 5.2);line-height:1;letter-spacing:-.045em;margin:calc(var(--u)*.8) 0 calc(var(--u)*1);text-wrap:balance;text-shadow:0 calc(var(--u)*.3) calc(var(--u)*2.5) rgba(0,0,0,.5);}
+.rc-sub{font-size:calc(var(--u) * 1.55);line-height:1.4;color:rgba(255,255,255,.84);margin:0;max-width:40vw;text-wrap:balance;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-shadow:0 1px 8px rgba(0,0,0,.5);}
+.rc-stats{display:flex;flex-wrap:wrap;gap:calc(var(--u)*.9);margin-top:calc(var(--u)*2);}
+.rc-stat{padding:calc(var(--u)*.9) calc(var(--u)*1.3);border-radius:calc(var(--u)*1);min-width:calc(var(--u)*8);max-width:calc(var(--u)*21);}
+.rc-stat b{display:flex;align-items:center;gap:.2em;font-family:var(--serif);font-weight:800;font-size:calc(var(--u)*2.6);letter-spacing:-.03em;line-height:1;color:#fff;font-variant-numeric:tabular-nums;}
+.rc-stat b svg{width:.62em;height:.62em;color:#fbbf24;}
+.rc-stat span{display:block;margin-top:calc(var(--u)*.45);font-family:var(--mono);font-size:calc(var(--u)*.85);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.rc-next{position:absolute;right:var(--sx);bottom:calc(var(--sy) + var(--cb-space));z-index:3;display:grid;grid-template-columns:auto 1fr;gap:calc(var(--u)*1.2);align-items:center;width:calc(var(--u)*34);padding:calc(var(--u)*.9) calc(var(--u)*1.3) calc(var(--u)*.9) calc(var(--u)*.9);border-radius:calc(var(--u)*1.3);opacity:0;transform:translateX(calc(var(--u)*3));transition:opacity .9s ease,transform 1.1s cubic-bezier(.2,.8,.2,1),bottom .45s ease;box-shadow:0 calc(var(--u)*1.5) calc(var(--u)*4) rgba(0,0,0,.5);}
+.rc-next.on{opacity:1;transform:none;}
+.rc-next.solo{grid-template-columns:1fr;}
+.rc-n-ph{width:calc(var(--u)*10);aspect-ratio:3/2;border-radius:calc(var(--u)*.7);background:#0f1720 center/cover no-repeat;}
+.rc-next .eyebrow{font-size:calc(var(--u)*.85);}
+.rc-n-day{font-family:var(--serif);font-weight:700;font-size:calc(var(--u)*1.6);letter-spacing:-.02em;margin-top:calc(var(--u)*.35);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.rc-n-title{font-size:calc(var(--u)*1.15);line-height:1.3;color:rgba(255,255,255,.75);margin-top:calc(var(--u)*.25);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+
+/* Snapshots: polaroids dropped on the table one by one */
+.rc-col{position:absolute;left:0;top:0;bottom:0;width:35%;display:flex;flex-direction:column;justify-content:center;}
+.rc-col .rc-sub{max-width:none;}
+.rc-table{position:absolute;left:37%;right:0;top:calc(var(--u)*6.5);bottom:calc(var(--u)*13);}
+.pol{position:absolute;margin:0;width:calc(var(--u)*15);padding:calc(var(--u)*.8) calc(var(--u)*.8) 0;background:#f5f1e8;border-radius:calc(var(--u)*.3);box-shadow:0 calc(var(--u)*1.2) calc(var(--u)*3) rgba(0,0,0,.55),0 0 0 1px rgba(0,0,0,.08);opacity:0;transform:translate(-50%,-50%) translateY(calc(var(--u)*-6)) rotate(var(--r0)) scale(1.18);transition:opacity .45s ease,transform 1s cubic-bezier(.2,1.25,.35,1);}
+.pol.on{opacity:1;transform:translate(-50%,-50%) rotate(var(--r));}
+.pol img{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:#d9d4c8;}
+.pol figcaption{padding:calc(var(--u)*.65) calc(var(--u)*.2) calc(var(--u)*.9);font-weight:600;font-size:calc(var(--u)*1.05);line-height:1.25;color:#1f2933;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.pol figcaption b{display:block;font-family:var(--mono);font-weight:500;font-size:.82em;color:#0f766e;letter-spacing:.04em;margin-bottom:.15em;}
+
+/* In pictures: a full-bleed mosaic that wipes open cell by cell */
+.rc-grid{position:absolute;inset:0;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(2,1fr);gap:calc(var(--u)*.45);}
+.rc-cell{position:relative;overflow:hidden;background:#0b1117;clip-path:inset(0 100% 0 0);transition:clip-path 1.15s cubic-bezier(.7,0,.2,1);}
+.rc-cell.up{clip-path:inset(100% 0 0 0);}
+.rc-cell.on{clip-path:inset(0 0 0 0);}
+.rc-cell.big{grid-column:span 2;grid-row:span 2;}
+.rc-cell.wide{grid-column:span 2;}
+.rc-cell img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;will-change:transform;}
+.rc-cap{position:absolute;left:calc(var(--u)*1);max-width:calc(100% - var(--u)*2);padding:calc(var(--u)*.45) calc(var(--u)*.95);border-radius:999px;font-size:calc(var(--u)*1.05);font-weight:500;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity .6s ease .6s;}
+.rc-cap b{font-family:var(--mono);font-weight:500;color:var(--accent2);margin-right:.5em;}
+.rc-cell.on .rc-cap{opacity:1;}
+.rc-cell.r1 .rc-cap{bottom:calc(var(--u)*1);}
+.rc-cell.r2 .rc-cap{top:calc(var(--u)*1);}
+.rc-mscrim{position:absolute;inset:0;pointer-events:none;background:linear-gradient(0deg,rgba(4,7,10,.92) 0%,rgba(4,7,10,.55) 30%,rgba(4,7,10,0) 58%),linear-gradient(90deg,rgba(4,7,10,.55) 0%,rgba(4,7,10,0) 50%);}
+.rc-mtext{position:absolute;left:0;bottom:0;max-width:44vw;}
+
+/* On film: a contact strip that develops and rolls past */
+.rc-fhead{position:absolute;left:0;top:0;}
+.rc-fstats{position:absolute;left:0;bottom:0;}
+.rc-fstats .rc-stats{margin-top:0;}
+.rc-reelbox{position:absolute;left:calc(var(--sx) * -1);right:calc(var(--sx) * -1);top:calc(var(--u)*14);bottom:0;display:flex;align-items:center;}
+.rc-reelwrap{flex:1;min-width:0;transform:rotate(-1.6deg);}
+.v-film .rc-fstats{left:auto;right:0;bottom:auto;top:calc(var(--u)*1.2);}
+.v-film .rc-fstats .rc-stats{justify-content:flex-end;}
+.rc-reel{position:relative;display:inline-flex;gap:calc(var(--u)*1);padding:calc(var(--u)*2.3) calc(var(--u)*1.4);margin-left:var(--sx);background:#0c0d0e;box-shadow:0 calc(var(--u)*2) calc(var(--u)*5) rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.06);will-change:transform;}
+.rc-reel::before,.rc-reel::after{content:'';position:absolute;left:0;right:0;height:calc(var(--u)*.85);background:repeating-linear-gradient(90deg,transparent 0 calc(var(--u)*.8),rgba(240,235,225,.8) calc(var(--u)*.8) calc(var(--u)*2),transparent calc(var(--u)*2) calc(var(--u)*2.6));}
+.rc-reel::before{top:calc(var(--u)*.7);}
+.rc-reel::after{bottom:calc(var(--u)*.7);}
+.frm{flex:none;width:calc(var(--u)*20);}
+.frm .fi{position:relative;aspect-ratio:3/2;overflow:hidden;border-radius:calc(var(--u)*.25);background:#1a1c1e;}
+.frm img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.12;filter:brightness(2.4) saturate(0) sepia(.7);transition:opacity 1.2s ease,filter 1.8s ease;}
+.frm.on img{opacity:1;filter:none;}
+.frm-cap{display:flex;gap:.6em;align-items:baseline;margin-top:calc(var(--u)*.6);font-size:calc(var(--u)*1.05);color:rgba(255,255,255,.82);white-space:nowrap;overflow:hidden;}
+.frm-cap b{font-family:var(--mono);font-weight:500;color:#fbbf24;font-size:.85em;}
+.frm-cap span{overflow:hidden;text-overflow:ellipsis;}
+
+/* Sunrise to lights out: the day as the sun's path, sky turning to night */
+.rc-sky{position:absolute;inset:0;opacity:0;pointer-events:none;}
+.rc-sky.day{opacity:1;background:linear-gradient(180deg,rgba(8,36,60,.9) 0%,rgba(22,86,112,.78) 58%,rgba(201,141,75,.72) 100%);}
+.rc-sky.dusk{background:linear-gradient(180deg,rgba(24,20,70,.92) 0%,rgba(112,38,105,.8) 55%,rgba(240,110,40,.75) 100%);}
+.rc-sky.night{background:linear-gradient(180deg,rgba(3,5,12,.96) 0%,rgba(9,15,40,.93) 60%,rgba(28,26,72,.9) 100%);}
+.v-arc .ph img{filter:blur(calc(var(--u)*2)) saturate(1.1) brightness(.75);transform:scale(1.15);}
+.rc-arcbox{position:absolute;left:0;right:0;top:calc(var(--u)*12.5);bottom:calc(var(--u)*9);}
+.rc-arcbox svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;}
+.arc-ghost{fill:none;stroke:rgba(255,255,255,.25);stroke-width:3;stroke-dasharray:2 12;stroke-linecap:round;}
+.arc-lit{fill:none;stroke:#fde68a;stroke-width:4;stroke-linecap:round;filter:drop-shadow(0 0 6px rgba(253,230,138,.8));}
+.arc-hz{stroke:rgba(255,255,255,.2);stroke-width:1.5;}
+.ad{fill:rgba(255,255,255,.3);transition:fill .4s;}
+.ad.on{fill:#fff;}
+.at{opacity:0;transform:translateY(14px) scale(.6);transform-box:fill-box;transform-origin:50% 100%;transition:opacity .5s ease,transform .7s cubic-bezier(.2,1.5,.35,1);}
+.at.on{opacity:1;transform:none;}
+.at .ring{fill:none;stroke:#fff;stroke-width:4;}
+.at .stem{stroke:rgba(255,255,255,.55);stroke-width:2;}
+.at text{font-family:var(--mono);font-size:20px;fill:#fff;text-anchor:middle;paint-order:stroke;stroke:rgba(5,8,11,.75);stroke-width:5px;letter-spacing:.04em;}
+.arc-edge{font-family:var(--mono);font-size:22px;fill:rgba(255,255,255,.72);letter-spacing:.1em;paint-order:stroke;stroke:rgba(5,8,11,.5);stroke-width:4px;}
+.arc-tick{font-family:var(--serif);font-weight:700;font-size:34px;fill:#fff;text-anchor:middle;paint-order:stroke;stroke:rgba(5,8,11,.6);stroke-width:6px;letter-spacing:-.01em;transition:opacity .3s ease;}
+.arc-tick.swap{opacity:0;transition:none;}
+.sun-glow{opacity:.45;filter:blur(10px);}
+
 /* ── Festive particles ────────────────────────────────────────────── */
 #fx{position:fixed;inset:0;width:100%;height:100%;z-index:15;pointer-events:none;opacity:0;transition:opacity .9s ease;}
 #fx.on{opacity:1;}
@@ -359,6 +449,10 @@ body.loading #controls,body.loading #stories{display:none;}
   .ld-ring{animation-duration:4s;}
   .pl.here .pl-ring,.pl.ping .pl-ring,.count-pill i{animation:none;}
   .pl-name{transition:none;transform:none;}
+  .pol,.at{transform:translate(-50%,-50%) rotate(var(--r,0deg));transition:opacity .6s ease;}
+  .at{transform:none;}
+  .rc-cell{transition:clip-path .01s;}
+  .rc-next{transform:none;}
 }
 @media (max-aspect-ratio: 4/3){
   .day-grid{grid-template-columns:1fr;align-content:center;gap:calc(var(--u)*2);}
@@ -460,7 +554,7 @@ const LIBS = {
   land: 'https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/land-50m.json'
 };
 const TRIP_START = new Date(2026, 11, 21), TRIP_END = new Date(2027, 0, 15);
-const PACE = { title: 7, route: 14, leg: 8, day: 7, dayRow: .35, dayMax: 10, photo: 6.5, photoExtra: 3, text: 4.5, textExtra: 2.5, flight: 8, ticket: 8, goalExtra: 1.5, finale: 12 };
+const PACE = { title: 7, route: 14, leg: 8, day: 7, dayRow: .35, dayMax: 10, photo: 6.5, photoExtra: 3, text: 4.5, textExtra: 2.5, flight: 8, ticket: 8, goalExtra: 1.5, finale: 12, recap: 8.5 };
 const SPEEDS = [{ v: .75, label: 'Relaxed' }, { v: 1, label: 'Normal' }, { v: 1.5, label: 'Brisk' }];
 // Sentences that carry an amount, hidden while costs are off.
 const MONEY = /(?:\bR\s?\d|\$\s?\d|\d\s?pp\b|\bUSD\b|\bZAR\b)/i;
@@ -900,6 +994,7 @@ const speed = () => SPEEDS[S.speedIdx].v;
 
 function buildScenes(mode) {
   const m = S.model, out = [{ type: 'title', key: 'title' }, { type: 'route', key: 'route' }];
+  const recaps = computeRecaps(m);
   let recent = m.legs[0] ? m.legs[0].hero : '';
   m.legs.forEach(leg => {
     out.push({ type: 'leg', key: 'leg:' + leg.id, leg }); recent = leg.hero || recent;
@@ -910,6 +1005,8 @@ function buildScenes(mode) {
         out.push({ type: 'stop', key: 'stop:' + stop.key, stop, day, leg, recent });
         if (stop.hasPhoto) recent = stop.thumb || stop.sharp;
       });
+      const rc = recaps.get(day.key);
+      if (rc) out.push({ type: 'recap', key: 'recap:' + rc.first.key, day: rc.first, leg, recap: rc });
     });
   });
   out.push({ type: 'finale', key: 'finale' });
@@ -922,6 +1019,7 @@ function sceneDur(sc) {
     case 'route': return PACE.route;
     case 'leg': return PACE.leg;
     case 'finale': return PACE.finale;
+    case 'recap': return PACE.recap;
     case 'day': return Math.min(PACE.dayMax, PACE.day + PACE.dayRow * Math.min(9, sc.day.stops.length));
     case 'stop': {
       const s = sc.stop; let d;
@@ -979,6 +1077,12 @@ function prepare(sc) {
   switch (sc.type) {
     case 'title': m.legs.slice(0, 2).forEach(l => jobs.push(decode(l.hero))); break;
     case 'leg': jobs.push(decode(sc.leg.hero)); break;
+    case 'recap': {
+      const rc = sc.recap;
+      rc.pics.slice(0, 9).forEach(p => jobs.push(decode(p.src).then(r => r.ok || !p.alt ? r : decode(p.alt))));
+      if (rc.layout === 'arc') rc.pics.forEach(p => jobs.push(decode(p.small)));
+      break;
+    }
     case 'day': jobs.push(decode(sc.day.photo)); if (sc.day.festive) jobs.push(decode(ASSET + FESTIVE_ART[sc.day.festive])); break;
     case 'stop': {
       const s = sc.stop;
@@ -1367,6 +1471,214 @@ function buildTicket(sc) {
   };
 }
 
+/* ── Day recap ─────────────────────────────────────────────────────────
+   One closing slide per date, after its last stop. The layout rotates through
+   RECAP_ORDER, skipping any the day has too few photos for and never repeating
+   the previous day's, so the close of each day looks different. */
+const RECAP_ORDER = ['mosaic', 'arc', 'scatter', 'film'];
+const RECAP_NEED = { mosaic: 4, scatter: 3, film: 3, arc: 0 };
+function minutesOf(t) {
+  const m = /(\d{1,2})(?::(\d{2}))?\s*(am|pm)/i.exec(t || '');
+  if (m) { let hr = +m[1] % 12; if (/pm/i.test(m[3])) hr += 12; return hr * 60 + (+m[2] || 0); }
+  if (/morning|breakfast/i.test(t)) return 540;
+  if (/midday|noon|lunch/i.test(t)) return 750;
+  if (/afternoon/i.test(t)) return 900;
+  if (/evening|dinner/i.test(t)) return 1140;
+  if (/night|late/i.test(t)) return 1320;
+  return null;
+}
+const isClock = t => /\d{1,2}(?::\d{2})?\s*(am|pm)/i.test(t || '');
+function recapStats(stops) {
+  const out = [[String(stops.length), 'Stops']];
+  const count = (f, one, many) => { const n = stops.filter(f).length; if (n) out.push([String(n), n > 1 ? many : one]); };
+  count(s => s.goal, 'Goal unlocked', 'Goals unlocked');
+  count(s => s.ticket, 'Show', 'Shows');
+  count(s => s.flight, 'Flight', 'Flights');
+  const rated = stops.filter(s => s.ratings && s.ratings[0] && s.ratings[0].score >= 4 && !s.logistics && !s.flight && !/^(breakfast|arrive)\b/i.test(s.title)).sort((a, b) => b.ratings[0].score - a.ratings[0].score)[0];
+  if (rated) out.push([rated.ratings[0].score.toFixed(1), 'Top rated · ' + rated.title, true]);
+  const clocks = stops.map(s => isClock(s.time) ? minutesOf(s.time) : null).filter(v => v != null);
+  if (clocks.length > 1) { const span = Math.round((clocks[clocks.length - 1] - clocks[0]) / 60); if (span >= 3) out.push([span + 'h', 'On the go']); }
+  return out.slice(0, 4);
+}
+function computeRecaps(m) {
+  if (m.recaps) return m.recaps;
+  const map = new Map(); let ord = 0, prev = '';
+  m.days.forEach(day => {
+    const after = m.days[day.idx + 1];
+    if (after && after.dup) return;   // the date carries on in the next card
+    const group = day.date ? m.days.filter(x => x.date === day.date) : [day];
+    const stops = group.flatMap(x => x.stops);
+    if (stops.length < 2) return;
+    const seen = new Set(), pics = [];
+    const add = s => {
+      const src = s.ticket ? s.ticket.art : (s.sharp || s.thumb);
+      if (!src || seen.has(src)) return; seen.add(src);
+      pics.push({ src, alt: !s.ticket && s.sharp && s.thumb ? s.thumb : '', small: s.ticket ? s.ticket.art : (s.thumb || s.sharp), s });
+    };
+    stops.filter(s => (s.hasPhoto && !s.logistics) || s.ticket).forEach(add);
+    if (pics.length < 4) stops.filter(s => s.hasPhoto && s.logistics).forEach(add);
+    pics.sort((a, b) => a.s.idx - b.s.idx);
+    const cand = RECAP_ORDER.map((_, j) => RECAP_ORDER[(ord + j) % RECAP_ORDER.length]).filter(l => pics.length >= RECAP_NEED[l]);
+    const layout = cand.find(l => l !== prev) || cand[0];
+    prev = layout; ord++;
+    const next = m.days.slice(day.idx + 1).find(x => !x.dup) || null;
+    map.set(day.key, { first: group[0], last: day, stops, pics, layout, next, stats: recapStats(stops) });
+  });
+  return (m.recaps = map);
+}
+function imgHTML(p, cls = '') { return `<img${cls ? ` class="${cls}"` : ''} src="${esc(p.src)}"${p.alt ? ` data-alt="${esc(p.alt)}"` : ''} alt="" decoding="async" draggable="false">`; }
+// A card photo that fails falls back to the row thumbnail.
+function wireAlt(el) { $$('img[data-alt]', el).forEach(img => img.addEventListener('error', () => { const a = img.dataset.alt; delete img.dataset.alt; if (a) img.src = a; }, { once: true })); }
+const bgUrl = src => `background-image:url('${esc(src).replace(/'/g, '%27')}')`;
+function recapHeadHTML(eye, title, sub, t0 = .15) {
+  return `<div class="eyebrow rv" style="--d:${t0}">${eye}</div>
+    <h2 class="rc-title rv" style="--d:${t0 + .15}">${title}</h2>
+    <p class="rc-sub rv" style="--d:${t0 + .35}">${sub}</p>`;
+}
+function recapStatsHTML(rc, t0) {
+  return `<div class="rc-stats">${rc.stats.map(([v, l, star], i) => `<div class="rc-stat glass rv" style="--d:${(t0 + i * .12).toFixed(2)}"><b>${star ? ICON.star : ''}${esc(v)}</b><span>${esc(l)}</span></div>`).join('')}</div>`;
+}
+function recapNextHTML(rc) {
+  const n = rc.next;
+  if (!n) return `<div class="rc-next glass solo"><div><div class="eyebrow">Up next</div><div class="rc-n-day">That's the trip</div><div class="rc-n-title">Everything, by the numbers</div></div></div>`;
+  const newLeg = n.leg !== rc.last.leg;
+  const gap = n.date && rc.last.date ? Math.round((new Date(n.date + 'T12:00:00') - new Date(rc.last.date + 'T12:00:00')) / 864e5) : 0;
+  const eye = newLeg ? 'Next chapter · ' + esc(n.leg.emoji) + ' ' + esc(n.leg.name) : gap === 1 ? 'Tomorrow' : 'Up next';
+  const pic = newLeg ? (n.leg.hero || n.photo) : (n.photo || n.leg.hero);
+  return `<div class="rc-next glass${pic ? '' : ' solo'}">${pic ? `<div class="rc-n-ph" style="${bgUrl(pic)}"></div>` : ''}<div style="min-width:0">
+    <div class="eyebrow">${eye}</div><div class="rc-n-day">Day ${esc(n.num)} · ${esc(n.dateShort)}</div><div class="rc-n-title">${esc(n.title)}</div></div></div>`;
+}
+const recapSub = d => esc(d.dateLong) + (d.title ? ' · ' + esc(d.title) : '');
+const DUSK = '<div class="rc-dusk"></div>';
+
+function recapMosaic(sc, el) {
+  const rc = sc.recap, d = rc.first, pics = rc.pics.slice(0, 5), n = pics.length;
+  const shape = n === 4 ? ['big', 'r1', 'r1', 'wide r2'] : ['big', 'r1', 'r1', 'r2', 'r2'];
+  el.insertAdjacentHTML('beforeend', `<div class="rc-grid">${pics.map((p, k) => `<div class="rc-cell ${shape[k]}${k % 2 ? ' up' : ''}">${imgHTML(p)}${k ? `<span class="rc-cap glass"><b>${esc(p.s.time)}</b>${esc(p.s.title)}</span>` : ''}</div>`).join('')}</div>
+    ${DUSK}<div class="rc-mscrim"></div>
+    <div class="safe" style="${storyTop}"><div class="rc-mtext">${recapHeadHTML('Day ' + esc(d.num) + ' · In pictures', 'That was Day ' + esc(d.num), recapSub(d), .5)}${recapStatsHTML(rc, 1.1)}</div></div>`);
+  const cells = $$('.rc-cell', el), kps = cells.map((_, k) => kbParams(sc.key + k, 1.3));
+  return { tick(u) { cells.forEach((c, k) => { c.classList.toggle('on', reduced() || u > (k ? .08 + k * .07 : 0)); kb($('img', c), kps[k], u); }); } };
+}
+function recapScatter(sc, el) {
+  const rc = sc.recap, d = rc.first, pics = rc.pics.slice(0, 6), n = pics.length;
+  const bg = photo(pics[0].src, 'blur darker'); el.prepend(bg.el);
+  const r = rng(hashStr(sc.key));
+  const SLOTS = n === 3 ? [[20, 50], [52, 42], [83, 52]] : n === 4 ? [[22, 32], [62, 28], [32, 70], [72, 68]] : n === 5 ? [[18, 32], [50, 26], [82, 34], [32, 70], [64, 72]] : [[16, 32], [48, 26], [82, 32], [24, 70], [55, 72], [80, 68]];
+  el.insertAdjacentHTML('beforeend', `${DUSK}<div class="safe" style="${storyTop}">
+    <div class="rc-col">${recapHeadHTML('Day ' + esc(d.num) + ' · Wrapped', 'Day ' + esc(d.num) + ' in snapshots', recapSub(d))}${recapStatsHTML(rc, .8)}</div>
+    <div class="rc-table">${pics.map((p, k) => { const [x, y] = SLOTS[k], rot = (r() - .5) * 14; return `<figure class="pol" style="left:${(x + (r() - .5) * 4).toFixed(1)}%;top:${(y + (r() - .5) * 4).toFixed(1)}%;--r:${rot.toFixed(1)}deg;--r0:${(rot + (r() - .5) * 34).toFixed(1)}deg;z-index:${k + 1}">${imgHTML(p)}<figcaption><b>${esc(p.s.time)}</b>${esc(p.s.title)}</figcaption></figure>`; }).join('')}</div></div>`);
+  const pols = $$('.pol', el);
+  return { tick(u) { kb(bg.img, { s0: 1.2, s1: 1.3, x0: 0, y0: 0, x1: 1.5, y1: -1 }, u); pols.forEach((p, k) => p.classList.toggle('on', reduced() || u > .05 + k * .075)); } };
+}
+function recapFilm(sc, el) {
+  const rc = sc.recap, d = rc.first, pics = rc.pics.slice(0, 9);
+  const bg = photo((pics[1] || pics[0]).src, 'blur darker'); el.prepend(bg.el);
+  el.insertAdjacentHTML('beforeend', `${DUSK}
+    <div class="safe" style="${storyTop}"><div class="rc-reelbox"><div class="rc-reelwrap rv" style="--d:.2"><div class="rc-reel">${pics.map(p => `<div class="frm"><div class="fi">${imgHTML(p)}</div><div class="frm-cap"><b>${esc(p.s.time)}</b><span>${esc(p.s.title)}</span></div></div>`).join('')}</div></div></div>
+    <div class="rc-fhead">${recapHeadHTML('Day ' + esc(d.num) + ' · The reel', 'Day ' + esc(d.num) + ' on film', recapSub(d))}</div>
+    <div class="rc-fstats">${recapStatsHTML(rc, 1)}</div></div>`);
+  const reel = $('.rc-reel', el), frames = $$('.frm', el);
+  return {
+    tick(u) {
+      frames.forEach((f, k) => f.classList.toggle('on', reduced() || u > .08 + k * .065));
+      const over = Math.max(0, reel.offsetWidth + innerWidth * .1 - innerWidth);
+      reel.style.transform = reduced() ? '' : `translate3d(${(-over * ease(clamp((u - .05) / .85))).toFixed(1)}px,0,0)`;
+    }
+  };
+}
+let arcSeq = 0;
+function recapArc(sc, el) {
+  const rc = sc.recap, d = rc.first, stops = rc.stops, n = stops.length;
+  const bg = photo(rc.pics[0] ? rc.pics[0].src : (d.photo || sc.leg.hero), 'blur'); el.prepend(bg.el);
+  // Sample the curve once so dots, the lit trail and the sun share arc length.
+  const VW = 1600, VH = 560, P0 = [70, 470], P1 = [800, -90], P2 = [1530, 470];
+  const bz = t => [0, 1].map(k => (1 - t) * (1 - t) * P0[k] + 2 * (1 - t) * t * P1[k] + t * t * P2[k]);
+  const pts = [], acc = [0];
+  for (let i = 0; i <= 240; i++) { pts.push(bz(i / 240)); if (i) acc.push(acc[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1])); }
+  const L = acc[240];
+  const at = f => { const target = clamp(f) * L; let i = 1; while (i < 240 && acc[i] < target) i++; const s = (target - acc[i - 1]) / ((acc[i] - acc[i - 1]) || 1); return [lerp(pts[i - 1][0], pts[i][0], s), lerp(pts[i - 1][1], pts[i][1], s)]; };
+  // Place stops by clock time when the day runs in order, otherwise evenly.
+  const mins = stops.map(s => minutesOf(s.time)), known = mins.filter(v => v != null);
+  const inOrder = known.length >= 2 && known.every((v, i) => !i || v >= known[i - 1]) && known[known.length - 1] - known[0] >= 60;
+  const lo = known[0], hi = known[known.length - 1];
+  const fr = []; stops.forEach((s, i) => { let f = inOrder && mins[i] != null ? (mins[i] - lo) / (hi - lo) : n > 1 ? i / (n - 1) : .5; f = .04 + .92 * f; if (i && f < fr[i - 1]) f = fr[i - 1]; fr.push(f); });
+  // Photo stops get a round thumbnail, spaced so neighbours never collide.
+  const thumbs = []; let lastX = -1e9;
+  stops.forEach((s, i) => { const p = rc.pics.find(q => q.s === s); if (!p || thumbs.length >= 8) return; const x = at(fr[i])[0]; if (x - lastX < 135) return; lastX = x; thumbs.push({ i, p }); });
+  const uid = 'rca' + (++arcSeq), path = `M${P0} Q${P1} ${P2}`;
+  const firstT = (stops.find(s => isClock(s.time)) || stops[0]).time, lastT = (stops.slice().reverse().find(s => isClock(s.time)) || stops[n - 1]).time;
+  const title = isClock(firstT) && isClock(lastT) && firstT !== lastT ? esc(firstT) + ' to ' + esc(lastT) : 'Day ' + esc(d.num) + ', start to finish';
+  el.insertAdjacentHTML('beforeend', `<div class="rc-sky day"></div><div class="rc-sky dusk"></div><div class="rc-sky night"></div>
+    <div class="safe" style="${storyTop}">
+      <div class="rc-fhead">${recapHeadHTML('Day ' + esc(d.num) + ' · Sunrise to lights out', title, recapSub(d))}</div>
+      <div class="rc-arcbox"><svg viewBox="0 0 ${VW} ${VH}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        <defs><radialGradient id="${uid}-sun"><stop offset="0" stop-color="#fff7d6"/><stop offset=".55" stop-color="currentColor"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></radialGradient></defs>
+        <line class="arc-hz" x1="0" y1="${P0[1]}" x2="${VW}" y2="${P0[1]}"/>
+        <path class="arc-ghost" d="${path}"/><path class="arc-lit" d="${path}" stroke-dasharray="0 ${L.toFixed(0)}"/>
+        ${stops.map((s, i) => { const [x, y] = at(fr[i]); return `<circle class="ad" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${s.hasPhoto || s.ticket ? 8 : 6}"/>`; }).join('')}
+        ${thumbs.map(({ i, p }, k) => { const [x, y] = at(fr[i]), cy = -96; return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><g class="at" data-k="${k}">
+          <line class="stem" x1="0" y1="-10" x2="0" y2="${cy + 58}"/>
+          <clipPath id="${uid}-c${k}"><circle cx="0" cy="${cy}" r="56"/></clipPath>
+          <circle cx="0" cy="${cy}" r="56" fill="#0b1117"/>
+          <image href="${esc(p.small)}" x="-56" y="${cy - 56}" width="112" height="112" preserveAspectRatio="xMidYMid slice" clip-path="url(#${uid}-c${k})"/>
+          <circle class="ring" cx="0" cy="${cy}" r="56"/>
+          <text x="0" y="${cy - 70}">${esc(stops[i].time)}</text></g></g>`; }).join('')}
+        <text class="arc-edge" x="${P0[0]}" y="${P0[1] + 40}">${esc(stops[0].time)}</text>
+        <text class="arc-edge" x="${P2[0]}" y="${P2[1] + 40}" text-anchor="end">${esc(stops[n - 1].time)}</text>
+        <text class="arc-tick swap" x="${VW / 2}" y="${P0[1] + 64}"></text>
+        <g class="sun" style="color:#fde68a"><circle class="sun-glow" r="46" fill="url(#${uid}-sun)"/><circle class="sun-core" r="17" fill="currentColor"/></g>
+      </svg></div>
+      <div class="rc-fstats">${recapStatsHTML(rc, 1.6)}</div>
+    </div>`);
+  const lit = $('.arc-lit', el), sun = $('.sun', el), tick = $('.arc-tick', el);
+  const dots = $$('.ad', el), ats = $$('.at', el), skies = $$('.rc-sky', el);
+  const thumbF = thumbs.map(t => fr[t.i]);
+  const SUN = [[0, [253, 230, 138]], [.6, [253, 230, 138]], [.9, [251, 146, 60]], [1, [244, 114, 82]]];
+  const sunColor = f => { let k = 1; while (k < SUN.length - 1 && SUN[k][0] < f) k++; const [a, ca] = SUN[k - 1], [b, cb] = SUN[k], s = clamp((f - a) / ((b - a) || 1)); return `rgb(${ca.map((c, j) => Math.round(lerp(c, cb[j], s))).join(',')})`; };
+  let shown = -1;
+  return {
+    tick(u) {
+      const f = reduced() ? 1 : ease(clamp((u - .06) / .72));
+      lit.setAttribute('stroke-dasharray', `${(f * L).toFixed(1)} ${L.toFixed(0)}`);
+      const [x, y] = at(f);
+      sun.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
+      sun.style.color = sunColor(f);
+      sun.style.opacity = (1 - clamp((f - .94) / .06) * .85).toFixed(3);
+      dots.forEach((dEl, i) => dEl.classList.toggle('on', fr[i] <= f + .005));
+      ats.forEach((a, k) => a.classList.toggle('on', thumbF[k] <= f + .005));
+      skies[1].style.opacity = (clamp((f - .4) / .25) * (1 - clamp((f - .82) / .18))).toFixed(3);
+      skies[2].style.opacity = clamp((f - .8) / .2).toFixed(3);
+      skies[0].style.opacity = (1 - clamp((f - .5) / .3)).toFixed(3);
+      let cur = -1; fr.forEach((v, i) => { if (v <= f + .005) cur = i; });
+      if (cur !== shown && cur >= 0) {
+        shown = cur; const s = stops[cur];
+        tick.textContent = (s.time ? s.time + ' · ' : '') + s.title;
+        tick.classList.add('swap'); void tick.getBoundingClientRect(); tick.classList.remove('swap');
+      }
+    }
+  };
+}
+const RECAP_BUILD = { mosaic: recapMosaic, scatter: recapScatter, film: recapFilm, arc: recapArc };
+function buildRecap(sc) {
+  const rc = sc.recap, d = rc.first;
+  const el = h(`<div class="scene s-recap v-${rc.layout}"></div>`);
+  const inner = RECAP_BUILD[rc.layout](sc, el);
+  el.insertAdjacentHTML('beforeend', recapNextHTML(rc));
+  wireAlt(el);
+  const nextEl = $('.rc-next', el), nextAt = rc.layout === 'arc' ? .66 : .45;
+  return {
+    el,
+    fx: d.festive ? { kind: d.festive, level: 1 } : null,
+    tick(u) {
+      inner.tick(u);
+      nextEl.classList.toggle('on', reduced() || u > nextAt);
+      // The day winds down: a dusk wash over the last stretch before the handover.
+      el.style.setProperty('--dusk', reduced() ? '0' : clamp((u - .62) / .38).toFixed(3));
+    }
+  };
+}
+
 function buildFinale() {
   const m = S.model;
   const el = h('<div class="scene s-finale"></div>');
@@ -1411,6 +1723,7 @@ function build(sc) {
       case 'leg': return buildLeg(sc);
       case 'day': return buildDay(sc);
       case 'stop': return buildStop(sc);
+      case 'recap': return buildRecap(sc);
       case 'finale': return buildFinale(sc);
     }
   } catch (e) { return buildFallback(sc, e); }
@@ -1674,6 +1987,7 @@ function sceneLabel(sc) {
     case 'finale': return 'By the numbers';
     case 'day': return 'Day ' + sc.day.num + ' · ' + sc.day.dateShort;
     case 'stop': return 'Day ' + sc.day.num + ' · ' + sc.stop.time + ' · ' + sc.stop.title;
+    case 'recap': return 'Day ' + sc.day.num + ' · Recap';
   }
   return '';
 }
@@ -1754,7 +2068,7 @@ const stEl = $('#stories'), stBars = $('#st-bars'), stLeft = $('#st-left'), stRi
 let storyKey = '', storyList = [];
 function syncChrome() {
   const sc = S.scenes[S.i];
-  const d = sc && (sc.type === 'day' || sc.type === 'stop') ? sc.day : null;
+  const d = sc && (sc.type === 'day' || sc.type === 'stop' || sc.type === 'recap') ? sc.day : null;
   if (!d) { stEl.classList.remove('on'); storyKey = ''; }
   else {
     if (storyKey !== d.key) {
@@ -1885,7 +2199,7 @@ function openOverview() {
   ov.classList.add('open'); ov.setAttribute('aria-hidden', 'false');
   body.classList.remove('ui-hidden');
   const sc = S.scenes[S.i];
-  const key = sc.type === 'stop' ? (sc.day.dup ? 'leg:' + sc.leg.id : 'day:' + sc.day.key) : sc.key;
+  const key = sc.type === 'stop' ? (sc.day.dup ? 'leg:' + sc.leg.id : 'day:' + sc.day.key) : sc.type === 'recap' ? 'day:' + sc.day.key : sc.key;
   $$('.ov-tile', ovBody).forEach(t => t.classList.toggle('current', t.dataset.go === key));
   const cur = $('.ov-tile.current', ovBody) || $('.ov-tile', ovBody);
   if (cur) { cur.scrollIntoView({ block: 'center' }); cur.focus({ preventScroll: true }); }
