@@ -1,6 +1,6 @@
 {
-  "revision": "2026-12-05-217",
-  "bytes": 87697589,
+  "revision": "2026-12-08-221",
+  "bytes": 88102403,
   "files": [
     "cape-town-itinerary.html",
     "europe-itinerary.html",
@@ -128,6 +128,10 @@
     "assets/nyc-miami-2026/music/nyc1.mp3",
     "assets/nyc-miami-2026/music/nyc2.mp3",
     "assets/nyc-miami-2026/new-york.jpg",
+    "assets/nyc-miami-2026/riu-manhattan-entrance.jpg",
+    "assets/nyc-miami-2026/riu-manhattan-grab-go.jpg",
+    "assets/nyc-miami-2026/riu-manhattan-king.jpg",
+    "assets/nyc-miami-2026/riu-manhattan-lobby.jpg",
     "assets/nyc-miami-2026/thumb-911.jpg",
     "assets/nyc-miami-2026/thumb-abu-dhabi.jpg",
     "assets/nyc-miami-2026/thumb-airbnb-dining.jpg",
