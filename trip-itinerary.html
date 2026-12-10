@@ -128,8 +128,8 @@
   @media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .footer-mark{filter:none;}}
   :root[data-theme="dark"] .footer-mark{filter:none;}
   .footer-tagline{font-family:var(--mono);letter-spacing:0.04em;}
-  .footer-sun-source{font-size:11px;}
-  .footer-sun-source a:any-link{color:var(--accent-text);text-underline-offset:2px;}
+  .footer-sun-source,.footer-weather-source{font-size:11px;}
+  .footer-sun-source a:any-link,.footer-weather-source a:any-link{color:var(--accent-text);text-underline-offset:2px;}
 
   /* THEME TOGGLE */
   .theme-toggle{display:flex;align-items:center;gap:8px;background:none;border:none;cursor:pointer;padding:0;}
@@ -279,10 +279,16 @@
   /* DAY CARD */
   .day-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:1rem;overflow:hidden;transition:box-shadow 0.2s;}
   .day-card:hover{box-shadow:var(--shadow-hover);}
-  .day-card-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:1rem 1.25rem 0.75rem;cursor:pointer;user-select:none;}
+  .day-card-header{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:6px 12px;padding:1rem 1.25rem 0.75rem;cursor:pointer;user-select:none;}
   .day-card-header-left{flex:1;min-width:0;}
   .day-label{font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;color:var(--text3);margin-bottom:3px;}
   .day-title{font-family:var(--serif);font-size:17px;font-weight:700;letter-spacing:-0.03em;color:var(--text);line-height:1.3;}
+  .day-weather{flex:0 0 100%;font-size:12px;line-height:1.45;color:var(--text2);}
+  .day-weather-row{display:flex;flex-wrap:wrap;column-gap:7px;align-items:baseline;}
+  .day-weather-row + .day-weather-row{margin-top:2px;}
+  .day-weather-row strong{font-weight:600;color:var(--text);}
+  .day-weather-row span{white-space:nowrap;}
+  .day-weather-period{color:var(--text3);}
   .day-card-header-right{display:flex;align-items:center;gap:8px;flex-shrink:0;padding-top:2px;}
   /* The two supplied festive illustrations become a shallow, cropped art band
      above their card copy. This keeps the occasion readable at every width,
@@ -2279,6 +2285,7 @@
   <img class="footer-mark" src="assets/brand/phalatse-mark.png" alt="Phalatse family travel mark">
   <div class="footer-tagline">Phalatse family travel</div>
   <div class="footer-sun-source">Sunrise/sunset averages: <a href="https://sunrise-sunset.org/" target="_blank" rel="noopener">sunrise-sunset.org</a> · local time</div>
+  <div class="footer-weather-source">Daily forecasts from <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> · Precip. shows the highest hourly chance of rain or snow</div>
 </footer>
 <script>
 /* <loop-loader>: busy indicator. A fixed-length cord ties a loop that slides
@@ -5559,6 +5566,7 @@ customElements.define('loop-loader', LoopLoader);
     // Both the wrapper and the remove control are runtime edit chrome; unwrap
     // back to the bare <img> the source authored.
     clone.querySelectorAll('.act-thumb-remove,.act-thumb-search,.zone-icon,.booked-badge,#unsplash-modal,.act-stay,.card-photo').forEach(el => el.remove());
+    clone.querySelectorAll('.day-weather').forEach(el => el.remove());
     clone.querySelectorAll('[data-card-src],[data-card-removed]').forEach(el => { el.removeAttribute('data-card-src'); el.removeAttribute('data-card-removed'); });
     clone.querySelectorAll('.activity-row-delete').forEach(el => el.remove());
     clone.querySelectorAll('.act-thumb-wrap').forEach(wrap => {
@@ -6150,6 +6158,138 @@ customElements.define('loop-loader', LoopLoader);
       });
     });
   }
+  function initDayWeather() {
+    const locations = {
+      soho: { name: 'New York', lat: 40.7244, lon: -74.0084 },
+      northMiami: { name: 'North Miami Beach', lat: 25.9331, lon: -80.1625 },
+      miami: { name: 'Miami', lat: 25.7778, lon: -80.1903 },
+      everglades: { name: 'Everglades', lat: 25.7587, lon: -80.5963 },
+      keys: { name: 'Bahia Honda', lat: 24.6596, lon: -81.2661 },
+      portMiami: { name: 'PortMiami', lat: 25.7778, lon: -80.1703 },
+      stThomas: { name: 'St. Thomas', lat: 18.3419, lon: -64.9367, zone: 'America/St_Thomas' },
+      midtown: { name: 'New York', lat: 40.7591, lon: -73.9887 }
+    };
+    const dayLocations = {
+      d2: ['soho'], d3: ['soho'], d4: ['soho', 'northMiami'],
+      d5: ['miami'], d26: ['northMiami'], d7: ['miami'], d6: ['everglades', 'miami'],
+      d8: ['keys'], d9: ['miami'], d10: ['miami'], d11: ['northMiami'], d12: ['miami'],
+      d13: ['portMiami'], d14: ['portMiami'], d17: ['stThomas'],
+      d21: ['portMiami', 'midtown'], d22: ['midtown'], d23: ['midtown'],
+      d24: ['midtown'], d25: ['midtown']
+    };
+    const conditions = {
+      0: 'Clear', 1: 'Mostly clear', 2: 'Partly cloudy', 3: 'Overcast', 45: 'Fog', 48: 'Freezing fog',
+      51: 'Drizzle', 53: 'Drizzle', 55: 'Drizzle', 56: 'Freezing drizzle', 57: 'Freezing drizzle',
+      61: 'Light rain', 63: 'Rain', 65: 'Heavy rain', 66: 'Freezing rain', 67: 'Freezing rain',
+      71: 'Light snow', 73: 'Snow', 75: 'Heavy snow', 77: 'Snow grains',
+      80: 'Rain showers', 81: 'Rain showers', 82: 'Heavy showers', 85: 'Snow showers', 86: 'Snow showers',
+      95: 'Thunderstorms', 96: 'Thunderstorms with hail', 99: 'Thunderstorms with hail'
+    };
+    const days = [...document.querySelectorAll('.day-card[data-date]')].flatMap(card => {
+      const keys = dayLocations[card.dataset.dayKey];
+      if (!keys) return [];
+      const host = document.createElement('div');
+      host.className = 'day-weather';
+      card.querySelector('.day-card-header').appendChild(host);
+      return [{ host, date: card.dataset.date, keys }];
+    });
+    const dayMs = 86400000;
+    const horizon = 16;
+    const dayLabel = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+    const refreshInterval = 30 * 60 * 1000;
+    let lastChecked = 0;
+    let loading = false;
+
+    function renderRow(row, ...fields) {
+      row.querySelectorAll('span').forEach(span => span.remove());
+      fields.forEach(([value, detail]) => {
+        const span = document.createElement('span');
+        span.textContent = value;
+        if (detail) span.title = detail;
+        else span.className = 'day-weather-period';
+        row.appendChild(span);
+      });
+    }
+
+    async function refresh(force = false) {
+      const now = Date.now();
+      if (loading || (!force && now - lastChecked < refreshInterval)) return;
+      lastChecked = now;
+      const forecasts = [];
+      days.forEach(({ host, date, keys }) => {
+        host.replaceChildren();
+        keys.forEach(key => {
+          const { name, zone = 'America/New_York' } = locations[key];
+          const today = new Intl.DateTimeFormat('sv-SE', { timeZone: zone, dateStyle: 'short' }).format(now);
+          const offset = (Date.parse(date) - Date.parse(today)) / dayMs;
+          if (offset < 0) return;
+          const row = document.createElement('div');
+          row.className = 'day-weather-row';
+          const place = document.createElement('strong');
+          place.textContent = name;
+          row.appendChild(place);
+          host.appendChild(row);
+          if (offset >= horizon) {
+            const firstDay = Date.parse(date) - (horizon - 1) * dayMs;
+            renderRow(row, [`Forecast from ${dayLabel.format(firstDay)}`]);
+            return;
+          }
+          renderRow(row, ['Loading forecast…']);
+          forecasts.push({ key, date, offset, row });
+        });
+        host.hidden = !host.childElementCount;
+      });
+      if (!forecasts.length) return;
+
+      loading = true;
+      const keys = [...new Set(forecasts.map(entry => entry.key))];
+      const places = keys.map(key => locations[key]);
+      const url = new URL('https://api.open-meteo.com/v1/forecast');
+      url.search = new URLSearchParams({
+        latitude: places.map(place => place.lat).join(','),
+        longitude: places.map(place => place.lon).join(','),
+        timezone: places.map(place => place.zone || 'America/New_York').join(','),
+        forecast_days: horizon,
+        daily: 'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max'
+      });
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 8000);
+      try {
+        const response = await fetch(url, { signal: controller.signal, cache: 'no-cache' });
+        if (!response.ok) throw new Error(`Weather forecast: ${response.status}`);
+        const data = await response.json();
+        const daily = Array.isArray(data) ? data : [data];
+        forecasts.forEach(({ key, date, offset, row }) => {
+          const forecast = daily[keys.indexOf(key)]?.daily;
+          const index = forecast?.time?.indexOf(date);
+          const high = forecast?.temperature_2m_max?.[index];
+          const low = forecast?.temperature_2m_min?.[index];
+          const condition = conditions[forecast?.weather_code?.[index]];
+          const precip = forecast?.precipitation_probability_max?.[index];
+          const fields = [];
+          if (condition) fields.push([condition, 'Daily conditions']);
+          if (Number.isFinite(high) && Number.isFinite(low)) {
+            fields.push([`${Math.round(high)}° / ${Math.round(low)}°C`, 'Daily high / low in Celsius']);
+          }
+          if (Number.isFinite(precip)) fields.push([`${precip}% precip.`, 'Highest hourly chance of precipitation']);
+          if (!fields.length) fields.push(['Forecast unavailable']);
+          else if (offset > 7) fields.push(['Extended outlook']);
+          renderRow(row, ...fields);
+        });
+      } catch (error) {
+        forecasts.forEach(({ row }) => renderRow(row, ['Forecast unavailable']));
+      } finally {
+        clearTimeout(timeout);
+        loading = false;
+      }
+    }
+
+    const refreshWhileVisible = () => { if (!document.hidden) refresh(); };
+    document.addEventListener('visibilitychange', refreshWhileVisible);
+    window.addEventListener('online', () => refresh(true));
+    setInterval(refreshWhileVisible, refreshInterval);
+    refresh();
+  }
   // Build both show-night journeys before editable keys and saved photos hydrate.
   // The existing R437 return-subway spend line already covers these two rides.
   function ensureRockettesSubwayLegs() {
@@ -6578,6 +6718,7 @@ customElements.define('loop-loader', LoopLoader);
     applyAirportTransfers();
     applySelfGuidedSohoWalk();
     renderTransitReferences();
+    initDayWeather();
     await applySavedEdits();
     refreshNycHotelEdits();
     wirePacking();
