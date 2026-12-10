@@ -289,6 +289,37 @@
   .day-weather-row strong{font-weight:600;color:var(--text);}
   .day-weather-row span{white-space:nowrap;}
   .day-weather-period{color:var(--text3);}
+  .day-weather-icon{position:relative;isolation:isolate;display:inline-block;width:16px;height:16px;margin-right:4px;vertical-align:-4px;--weather-cloud:var(--text2);--weather-sun:var(--warn);--weather-precip:var(--blue);}
+  .day-weather-icon::before,.day-weather-icon::after{content:"";position:absolute;}
+  .day-weather-icon::before{
+    z-index:1;inset:0 0 auto;height:11px;
+    background:radial-gradient(circle at 4.5px 7.5px,var(--weather-cloud) 3px,transparent 3.4px),
+      radial-gradient(circle at 8.5px 5.5px,var(--weather-cloud) 4px,transparent 4.4px),
+      radial-gradient(circle at 12.5px 7.5px,var(--weather-cloud) 3px,transparent 3.4px),
+      linear-gradient(var(--weather-cloud),var(--weather-cloud)) 4px 6px / 9px 4.5px no-repeat;
+  }
+  .day-weather-icon.is-cloud::before{top:2px;}
+  .day-weather-icon.is-sun::before{
+    inset:0;height:auto;
+    background:radial-gradient(circle,var(--weather-sun) 3.4px,transparent 3.8px),
+      repeating-conic-gradient(var(--weather-sun) 0deg 8deg,transparent 8deg 45deg);
+    mask-image:radial-gradient(circle,#000 3.5px,transparent 4px 5.2px,#000 5.4px 7.4px,transparent 7.6px);
+  }
+  .day-weather-icon.is-partly::before{top:4px;}
+  .day-weather-icon.is-partly::after{top:0;right:1px;width:8px;height:8px;border-radius:50%;background:var(--weather-sun);}
+  .day-weather-icon.is-fog::after{top:11px;left:1px;width:11px;height:1px;border-radius:2px;background:var(--weather-cloud);box-shadow:2px 2.5px var(--weather-cloud);}
+  .day-weather-icon.is-rain::after{top:10px;left:4px;width:1.5px;height:4px;border-radius:2px;background:var(--weather-precip);box-shadow:4px 0 var(--weather-precip),8px 0 var(--weather-precip);transform:skewX(-18deg);}
+  .day-weather-icon.is-snow::after{top:11px;left:3px;width:2.5px;height:2.5px;border-radius:50%;background:var(--weather-precip);box-shadow:4px 1.5px var(--weather-precip),8px 0 var(--weather-precip);}
+  .day-weather-icon.is-storm::after{z-index:2;top:8px;left:5px;width:8px;height:8px;background:var(--weather-sun);clip-path:polygon(48% 0,100% 0,66% 40%,96% 40%,18% 100%,38% 55%,6% 55%);}
+  @media(prefers-reduced-motion:no-preference){
+    .day-weather-icon.is-animated.is-sun::before{animation:weather-sun-turn 2s ease-in-out 2;}
+    .day-weather-icon.is-animated:is(.is-cloud,.is-partly)::before,
+    .day-weather-icon.is-animated.is-fog::after{animation:weather-drift 2s ease-in-out 2;}
+    .day-weather-icon.is-animated:is(.is-rain,.is-snow,.is-storm)::after{animation:weather-fall 1.5s ease-in-out 2;}
+  }
+  @keyframes weather-sun-turn{50%{transform:rotate(22.5deg);}}
+  @keyframes weather-drift{50%{translate:1px 0;}}
+  @keyframes weather-fall{50%{translate:0 1.5px;}}
   .day-card-header-right{display:flex;align-items:center;gap:8px;flex-shrink:0;padding-top:2px;}
   /* The two supplied festive illustrations become a shallow, cropped art band
      above their card copy. This keeps the occasion readable at every width,
@@ -6178,12 +6209,16 @@ customElements.define('loop-loader', LoopLoader);
       d24: ['midtown'], d25: ['midtown']
     };
     const conditions = {
-      0: 'Clear', 1: 'Mostly clear', 2: 'Partly cloudy', 3: 'Overcast', 45: 'Fog', 48: 'Freezing fog',
-      51: 'Drizzle', 53: 'Drizzle', 55: 'Drizzle', 56: 'Freezing drizzle', 57: 'Freezing drizzle',
-      61: 'Light rain', 63: 'Rain', 65: 'Heavy rain', 66: 'Freezing rain', 67: 'Freezing rain',
-      71: 'Light snow', 73: 'Snow', 75: 'Heavy snow', 77: 'Snow grains',
-      80: 'Rain showers', 81: 'Rain showers', 82: 'Heavy showers', 85: 'Snow showers', 86: 'Snow showers',
-      95: 'Thunderstorms', 96: 'Thunderstorms with hail', 99: 'Thunderstorms with hail'
+      0: ['Clear', 'sun'], 1: ['Mostly clear', 'partly'], 2: ['Partly cloudy', 'partly'], 3: ['Overcast', 'cloud'],
+      45: ['Fog', 'fog'], 48: ['Freezing fog', 'fog'],
+      51: ['Drizzle', 'rain'], 53: ['Drizzle', 'rain'], 55: ['Drizzle', 'rain'],
+      56: ['Freezing drizzle', 'rain'], 57: ['Freezing drizzle', 'rain'],
+      61: ['Light rain', 'rain'], 63: ['Rain', 'rain'], 65: ['Heavy rain', 'rain'],
+      66: ['Freezing rain', 'rain'], 67: ['Freezing rain', 'rain'],
+      71: ['Light snow', 'snow'], 73: ['Snow', 'snow'], 75: ['Heavy snow', 'snow'], 77: ['Snow grains', 'snow'],
+      80: ['Rain showers', 'rain'], 81: ['Rain showers', 'rain'], 82: ['Heavy showers', 'rain'],
+      85: ['Snow showers', 'snow'], 86: ['Snow showers', 'snow'],
+      95: ['Thunderstorms', 'storm'], 96: ['Thunderstorms with hail', 'storm'], 99: ['Thunderstorms with hail', 'storm']
     };
     const days = [...document.querySelectorAll('.day-card[data-date]')].flatMap(card => {
       const keys = dayLocations[card.dataset.dayKey];
@@ -6199,15 +6234,29 @@ customElements.define('loop-loader', LoopLoader);
     const refreshInterval = 30 * 60 * 1000;
     let lastChecked = 0;
     let loading = false;
+    const weatherIconObserver = new IntersectionObserver((entries, observer) => {
+      entries.forEach(({ target, isIntersecting }) => {
+        if (!isIntersecting) return;
+        target.classList.add('is-animated');
+        observer.unobserve(target);
+      });
+    });
 
     function renderRow(row, ...fields) {
       row.querySelectorAll('span').forEach(span => span.remove());
-      fields.forEach(([value, detail]) => {
+      fields.forEach(([value, detail, iconKind]) => {
         const span = document.createElement('span');
         span.textContent = value;
         if (detail) span.title = detail;
         else span.className = 'day-weather-period';
         row.appendChild(span);
+        if (iconKind) {
+          const icon = document.createElement('i');
+          icon.className = `day-weather-icon is-${iconKind}`;
+          icon.setAttribute('aria-hidden', 'true');
+          span.prepend(icon);
+          weatherIconObserver.observe(icon);
+        }
       });
     }
 
@@ -6215,6 +6264,7 @@ customElements.define('loop-loader', LoopLoader);
       const now = Date.now();
       if (loading || (!force && now - lastChecked < refreshInterval)) return;
       lastChecked = now;
+      weatherIconObserver.disconnect();
       const forecasts = [];
       days.forEach(({ host, date, keys }) => {
         host.replaceChildren();
@@ -6267,7 +6317,7 @@ customElements.define('loop-loader', LoopLoader);
           const condition = conditions[forecast?.weather_code?.[index]];
           const precip = forecast?.precipitation_probability_max?.[index];
           const fields = [];
-          if (condition) fields.push([condition, 'Daily conditions']);
+          if (condition) fields.push([condition[0], 'Daily conditions', condition[1]]);
           if (Number.isFinite(high) && Number.isFinite(low)) {
             fields.push([`${Math.round(high)}° / ${Math.round(low)}°C`, 'Daily high / low in Celsius']);
           }
