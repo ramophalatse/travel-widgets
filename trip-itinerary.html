@@ -5940,14 +5940,6 @@ customElements.define('loop-loader', LoopLoader);
       ['J.R. O’Neal Botanic Gardens · Optional', 5],
       ['Walk back to the ship', 22]
     ];
-    const walkStart = document.querySelector('.day-card[data-day-key="d2"] .day-card-body');
-    if (walkStart && !walkStart.querySelector('[data-walk-reference]')) {
-      const note = document.createElement('div');
-      note.className = 'notice notice-info';
-      note.dataset.walkReference = '1';
-      note.innerHTML = '<strong>Walking quick reference.</strong> Badges mark the legs we cover on foot and show the walk itself, not the slot it sits in: the grey duration chips between rows are the scheduled gap, which also holds however long we linger at the stop before setting off. Minutes are the mapped estimates already given in the notes; distance is derived from them at an easy ~4.8 km/h, the pace four of us actually keep on a pavement in winter. Legs of three minutes or less, and strolls that are the activity rather than the transit (Lincoln Road, the Brooklyn Heights Promenade), are left unbadged.';
-      walkStart.prepend(note);
-    }
     document.querySelectorAll('.activity-row').forEach(row => {
       if (row.querySelector('.walk-trip-meta')) return;
       // A row already carrying a drive badge is a drive, whatever its name says.
