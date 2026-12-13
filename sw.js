@@ -26,6 +26,8 @@ const SCOPE = new URL(self.registration.scope);
 
 const SHELL_URLS = [
   'trip-itinerary.html',
+  'trip-weather.css',
+  'trip-weather.js',
   'rssc-asia-2028-itinerary.html',
   'rssc-asia-2028.webmanifest',
   'offline-manifest.json',

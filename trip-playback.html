@@ -14,6 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Hanken+Grotesk:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="trip-weather.css">
 <style>
 /* TRIP PLAYBACK: a lean-back, TV-first show of the whole trip.
    Everything is sized in --u, one hundredth of a 16:9 frame that fits the
@@ -160,17 +161,19 @@ body.playing .t-hint{opacity:0;}
 /* ── Day title ────────────────────────────────────────────────────── */
 .day-tint{position:absolute;inset:0;background:linear-gradient(115deg,rgba(6,20,16,.55) 0%,rgba(5,8,11,.2) 50%,rgba(5,8,11,.6) 100%);}
 .festive-art{position:absolute;left:0;right:0;top:0;width:100%;height:auto;max-height:42vh;object-fit:cover;object-position:top;opacity:.92;pointer-events:none;-webkit-mask:linear-gradient(180deg,#000 55%,transparent 100%);mask:linear-gradient(180deg,#000 55%,transparent 100%);}
-.day-grid{position:absolute;inset:0;display:grid;grid-template-columns:1.05fr 1fr;gap:calc(var(--u) * 4);align-items:center;}
+.day-grid{position:absolute;inset:0;display:grid;grid-template-columns:1.05fr 1fr;grid-template-rows:minmax(0,1fr);gap:calc(var(--u) * 4);align-items:center;}
 .day-left{align-self:center;}
 .day-eyebrow{display:flex;gap:calc(var(--u)*1.2);align-items:center;}
 .day-num{font-family:var(--serif);font-weight:800;font-size:calc(var(--u) * 15);line-height:.86;letter-spacing:-.06em;margin:calc(var(--u)*.8) 0 calc(var(--u)*1.2);display:flex;align-items:baseline;gap:calc(var(--u)*1.2);}
 .day-num small{font-size:.22em;letter-spacing:-.01em;font-weight:700;color:var(--accent2);}
+.day-left:has(.playback-weather:not([hidden])) .day-num{font-size:calc(var(--u) * 13);}
 .day-date{font-family:var(--serif);font-weight:600;font-size:calc(var(--u) * 2.3);letter-spacing:-.02em;color:#fff;}
 .day-title{font-family:var(--sans);font-weight:500;font-size:calc(var(--u) * 2);line-height:1.3;color:rgba(255,255,255,.82);margin:calc(var(--u)*1) 0 0;max-width:44vw;text-wrap:balance;}
+.playback-weather{width:fit-content;max-width:100%;margin-top:calc(var(--u)*1.4);padding:calc(var(--u)*.65) calc(var(--u)*1.1);border-radius:calc(var(--u)*1);color:var(--ink);font-size:max(11px,calc(var(--u)*1.25));line-height:1.4;--weather-place:#fff;--weather-period:var(--muted);}
 .occasion svg{width:1.15em;height:1.15em;flex-shrink:0;}
 .occasion{display:inline-flex;white-space:nowrap;align-items:center;gap:calc(var(--u)*.6);margin-top:calc(var(--u) * 1.6);padding:calc(var(--u)*.55) calc(var(--u)*1.3);border-radius:999px;background:rgba(16,185,129,.18);border:1px solid rgba(52,211,153,.4);font-weight:600;font-size:calc(var(--u) * 1.3);color:#d1fae5;}
-.day-right{display:grid;gap:calc(var(--u) * 1.6);align-content:center;}
-.day-map{position:relative;height:calc(var(--u) * 21);border-radius:calc(var(--u) * 1.4);overflow:hidden;border:1px solid rgba(255,255,255,.12);box-shadow:0 calc(var(--u)*2) calc(var(--u)*5) rgba(0,0,0,.45);}
+.day-right{display:grid;grid-template-rows:minmax(0,auto) auto;gap:calc(var(--u) * 1.6);align-content:center;height:100%;}
+.day-map{position:relative;height:calc(var(--u) * 21);max-height:100%;border-radius:calc(var(--u) * 1.4);overflow:hidden;border:1px solid rgba(255,255,255,.12);box-shadow:0 calc(var(--u)*2) calc(var(--u)*5) rgba(0,0,0,.45);}
 .day-map .map-bg{background:radial-gradient(120% 120% at 30% 20%,#112330 0%,#08111a 70%);}
 .preview{list-style:none;margin:0;padding:calc(var(--u)*1.2) calc(var(--u)*1.6);border-radius:calc(var(--u) * 1.4);display:grid;gap:calc(var(--u)*.35);}
 .preview li{display:grid;grid-template-columns:calc(var(--u) * 7.8) 1fr auto;gap:calc(var(--u)*1);align-items:baseline;font-size:calc(var(--u) * 1.35);line-height:1.35;}
@@ -454,8 +457,11 @@ body.loading #controls,body.loading #stories{display:none;}
   .rc-cell{transition:clip-path .01s;}
   .rc-next{transform:none;}
 }
+@media (max-aspect-ratio: 1/1){
+  .day-grid{grid-template-columns:1fr;grid-template-rows:auto auto;align-content:center;gap:calc(var(--u)*2);}
+  .day-right{height:auto;}
+}
 @media (max-aspect-ratio: 4/3){
-  .day-grid{grid-template-columns:1fr;align-content:center;gap:calc(var(--u)*2);}
   .tk-wrap{grid-template-columns:1fr;}
   .route-stats,.fin-stats{grid-template-columns:repeat(3,1fr);}
 }
@@ -520,6 +526,7 @@ body.loading #controls,body.loading #stories{display:none;}
   </div>
 </div>
 
+<script src="trip-weather.js"></script>
 <script>
 (() => {
 'use strict';
@@ -815,6 +822,7 @@ function loadModel() {
   return new Promise((resolve, reject) => {
     const fr = document.createElement('iframe');
     fr.setAttribute('aria-hidden', 'true'); fr.tabIndex = -1; fr.title = 'Itinerary data';
+    fr.dataset.playbackItinerary = '';
     fr.style.cssText = 'position:fixed;left:-10000px;top:0;width:1280px;height:800px;visibility:hidden;border:0;pointer-events:none;';
     // No hash: the card browser opens itself from #browse=, and the itinerary
     // must load plainly here.
@@ -1331,6 +1339,9 @@ function buildLeg(sc) {
 
 function buildDay(sc) {
   const d = sc.day, leg = sc.leg;
+  // Split itinerary cards share a single day overview in playback.
+  const forecastDays = d.date ? S.model.days.filter(day => day.date === d.date) : [d];
+  const forecastKeys = forecastDays.map(day => day.key).join(' ');
   const el = h('<div class="scene s-day"></div>');
   const bg = photo(d.photo || leg.hero, 'blur'); el.appendChild(bg.el);
   el.insertAdjacentHTML('beforeend', '<div class="day-tint"></div>');
@@ -1343,6 +1354,7 @@ function buildDay(sc) {
         <div class="day-num rv" style="--d:.35"><small>Day</small>${esc(d.num)}</div>
         <div class="day-date rv" style="--d:.55">${esc(d.dateLong)} ${esc(d.year)}</div>
         <p class="day-title rv" style="--d:.75">${esc(d.title)}</p>
+        <div class="playback-weather glass rv" style="--d:.9" role="group" aria-label="Daily forecast" data-forecast-day="${esc(forecastKeys)}" hidden></div>
         ${d.occasion ? `<div class="occasion rv" style="--d:.95">${d.festive ? ICON.party : ICON.cal}${esc(d.occasion)}</div>` : ''}
       </div>
       <div class="day-right">
@@ -1350,6 +1362,7 @@ function buildDay(sc) {
         <ul class="preview glass rv" style="--d:.85">${shown.map((s, i) => `<li class="rv" style="--d:${(1.05 + i * .12).toFixed(2)}"><span class="p-time">${esc(s.time)}</span><span class="p-name">${esc(s.title)}</span><span class="p-ico">${icoFor(s)}</span></li>`).join('')}
         ${d.stops.length > shown.length ? `<li class="rv" style="--d:${(1.05 + shown.length * .12).toFixed(2)}"><span></span><span class="p-more">and ${d.stops.length - shown.length} more</span></li>` : ''}</ul>
       </div></div></div>`);
+  window.tripWeather?.render($('.playback-weather', el));
   const W = 800, H = 420, map = createMap(W, H, { small: true });
   $('.day-map', el).appendChild(map.svg);
   const prev = S.model.days[d.idx - 1], next = S.model.days[d.idx + 1];
@@ -2322,6 +2335,7 @@ async function main() {
   // its memory. Blob URLs belong to that page, so keep it if any are in use.
   if (!res.model.blob) res.frame.remove();
   if (!S.model.legs.length) { ldStatus.innerHTML = 'No days found in the itinerary. <a href="trip-itinerary.html">Open the itinerary</a>.'; return; }
+  window.tripWeather?.start(S.model.days);
   S.scenes = buildScenes(S.mode); layoutTimeline(); buildTimelineUI(); buildOverview(); syncToggles(); syncPlayButton();
   body.classList.remove('loading');
   const start = resolveHashKey(readHash());
