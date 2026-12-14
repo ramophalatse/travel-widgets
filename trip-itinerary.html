@@ -1384,6 +1384,32 @@
     @keyframes cv-in-plain{from{opacity:0;}to{opacity:1;}}
     @keyframes cv-out-fade-plain{to{opacity:0;}}
   }
+  /* The guide stays in the cached itinerary shell, not in the scrolling row. */
+  .lounge-guide-trigger{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 12px;margin-top:5px;border:1px solid var(--border2);border-radius:999px;background:var(--accent-bg);color:var(--accent-text);font:700 13px var(--sans);cursor:pointer;}
+  .lounge-guide-trigger:hover{border-color:var(--accent-text);}
+  .lounge-guide-trigger:focus-visible,.lounge-guide :is(button,a):focus-visible{outline:2px solid var(--accent-text);outline-offset:3px;}
+  html:has(.lounge-guide[open]){overflow:hidden;}
+  .lounge-guide{position:fixed;inset:auto 0 0;box-sizing:border-box;width:min(100%,38rem);max-width:100%;max-height:88vh;max-height:88dvh;margin:0 auto;padding:0;border:1px solid var(--border);border-radius:22px 22px 0 0;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;background:var(--card);color:var(--text);box-shadow:var(--shadow);}
+  .lounge-guide[open]{animation:lounge-guide-enter .21s ease-out both;}
+  @keyframes lounge-guide-enter{from{transform:translateY(100%);}to{transform:translateY(0);}}
+  .lounge-guide::backdrop{background:rgba(10,15,20,.58);}
+  .lounge-guide-head{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:16px clamp(15px,5vw,26px) 14px;background:var(--card);border-bottom:1px solid var(--border);}
+  .lounge-guide-kicker{margin:0 0 3px;color:var(--accent-text);font:600 11px var(--mono);letter-spacing:.035em;text-transform:uppercase;}
+  .lounge-guide h2{margin:0;font:800 clamp(22px,6vw,30px)/1.13 var(--serif);letter-spacing:-.03em;}
+  .lounge-guide-close{display:grid;place-items:center;width:44px;height:44px;flex:none;border:1px solid var(--border2);border-radius:999px;background:var(--bg3);color:var(--text);font-size:23px;cursor:pointer;}
+  .lounge-guide-content{padding:16px clamp(15px,5vw,26px) max(22px,env(safe-area-inset-bottom));font:400 15px/1.45 var(--sans);}
+  .lounge-guide-plan{margin:0 0 17px;padding:12px 14px;border-radius:var(--radius-sm);background:var(--accent-bg);}
+  .lounge-guide-plan ol{margin:6px 0 0;padding-left:20px;}
+  .lounge-guide-plan li+li{margin-top:4px;}
+  .lounge-guide h3{margin:14px 0 3px;font-size:15px;line-height:1.3;}
+  .lounge-guide-plan h3{margin-top:0;color:var(--accent-text);}
+  .lounge-guide-content p{margin:0;color:var(--text2);}
+  .lounge-guide-content ul{margin:4px 0 0;padding-left:20px;}
+  .lounge-guide-content li::marker{color:var(--accent-text);}
+  .lounge-guide .lounge-guide-sources{margin-top:18px;padding-top:3px;border-top:1px solid var(--border);}
+  .lounge-guide a{color:var(--accent-text);text-underline-offset:2px;}
+  @media(min-width:641px){.lounge-guide{bottom:16px;border-radius:22px;}}
+  @media(prefers-reduced-motion:reduce){.lounge-guide[open]{animation:none;}}
 </style>
 </head>
 <body>
@@ -1473,7 +1499,7 @@
       </div>
       <div class="day-card-body">
         <div class="activities">
-<div class="activity-row"><div class="time-col">6:00am</div><div class="act-body"><div class="act-name">Wake up · Final pack</div><div class="act-note">Early start: the journey begins the moment we walk out the door.</div></div></div><div class="activity-row"><div class="time-col">6:30am</div><div class="act-body"><div class="act-name">Leave home · Drive to OR Tambo</div><div class="act-note">35–45 min drive. We're aiming to get to the airport by 7:15am, a comfortable buffer before an international check-in over the holiday rush.</div><div class="act-rating" data-ta="slow-lounge-jnb" data-ta-name></div><div class="act-notes"><div class="act-fineprint act-note-row"><span class="act-note-text">No access limits. Lounge open 24/7</span></div></div></div></div><div class="activity-row"><div class="time-col">9:50am</div><div class="act-body"><div class="act-name">EY 748 departs OR Tambo (JNB)</div><div class="act-note">7h 55m · Boeing 787-9 · Economy Deluxe.</div><div class="act-cost">Flights pre-paid</div></div></div><div class="activity-row"><div class="time-col">7:45pm</div><div class="act-body"><div class="act-name">Arrive Abu Dhabi · Zayed International</div><div class="act-note">7h 50m layover before we continue on to JFK. Stretch our legs, grab dinner airside.</div></div></div><div class="activity-row"><div class="time-col">8:15pm</div><div class="act-body"><div class="act-name">Pearl Lounge · Terminal A, International Departures, Airside, Level 5</div><div class="act-note">Ramo and Fez both have access, each with 1 free guest. Allow ~30 min to deplane and clear transit security first.</div><div class="act-rating" data-ta="pearl-lounge" data-ta-name></div><div class="act-notes"><div class="act-fineprint act-note-row"><span class="act-note-text">Maximum stay: 2 hours</span></div></div></div></div><div class="activity-row"><div class="time-col">Dec 22, 3:35am</div><div class="act-body"><div class="act-name">EY 1 departs Abu Dhabi · Overnight to JFK</div><div class="act-note">14h 25m · Airbus A350-1000 · Economy Deluxe. Try to get some sleep, we land into Christmas week.</div><div class="act-cost">Flights pre-paid</div></div></div>
+<div class="activity-row"><div class="time-col">6:00am</div><div class="act-body"><div class="act-name">Wake up · Final pack</div><div class="act-note">Early start: the journey begins the moment we walk out the door.</div></div></div><div class="activity-row"><div class="time-col">6:30am</div><div class="act-body"><div class="act-name">Leave home · Drive to OR Tambo</div><div class="act-note">35–45 min drive. We're aiming to get to the airport by 7:15am, a comfortable buffer before an international check-in over the holiday rush.</div><div class="act-rating" data-ta="slow-lounge-jnb" data-ta-name></div><div class="act-notes"><div class="act-fineprint act-note-row"><span class="act-note-text">No access limits. Lounge open 24/7</span></div></div></div></div><div class="activity-row"><div class="time-col">9:50am</div><div class="act-body"><div class="act-name">EY 748 departs OR Tambo (JNB)</div><div class="act-note">7h 55m · Boeing 787-9 · Economy Deluxe.</div><div class="act-cost">Flights pre-paid</div></div></div><div class="activity-row"><div class="time-col">7:45pm</div><div class="act-body"><div class="act-name">Arrive Abu Dhabi · Zayed International</div><div class="act-note">7h 50m layover before we continue on to JFK. Stretch our legs, grab dinner airside.</div></div></div><div class="activity-row"><div class="time-col">8:15pm</div><div class="act-body"><div class="act-name">Pearl Lounge · Terminal A, International Departures, Airside, Level 5</div><div class="act-note">Ramo and Fez both have access, each with 1 free guest. Allow ~30 min to deplane and clear transit security first.</div><div class="act-rating" data-ta="pearl-lounge" data-ta-name></div><button class="lounge-guide-trigger" type="button" data-open-pearl-guide aria-haspopup="dialog" aria-controls="pearl-lounge-guide">Lounge guide <span aria-hidden="true">↑</span></button><div class="act-notes"><div class="act-fineprint act-note-row"><span class="act-note-text">Maximum stay: 2 hours</span></div></div></div></div><div class="activity-row"><div class="time-col">Dec 22, 3:35am</div><div class="act-body"><div class="act-name">EY 1 departs Abu Dhabi · Overnight to JFK</div><div class="act-note">14h 25m · Airbus A350-1000 · Economy Deluxe. Try to get some sleep, we land into Christmas week.</div><div class="act-cost">Flights pre-paid</div></div></div>
         </div>
       </div>
     </div>
@@ -6515,6 +6541,8 @@ customElements.define('loop-loader', LoopLoader);
     const renameDay = (key, before, after) => replace(day(key)?.querySelector('.day-title'), before, after);
 
     // 21–24 December: keep ticketed flights and booked pickups unchanged.
+    fix('d1', 'Pearl Lounge', '.act-name', 'Terminal A, International Departures, Airside, Level 5', 'Terminal A, Pier D');
+    fix('d1', 'Pearl Lounge', '.act-notes', 'Maximum stay: 2 hours', 'Check Visa visit length in the app');
     fix('d1', 'Leave home', '.act-note', 'a comfortable buffer before international check-in over the holiday rush.', 'about 2h 35m before departure. Prioritise bag drop and security over lounge time if queues are long.');
     fix('d1', 'Leave home', '.act-note', 'a comfortable buffer before an international check-in over the holiday rush.', 'about 2h 35m before departure. Prioritise bag drop and security over lounge time if queues are long.');
     fix('d1', 'Arrive Abu Dhabi', '.act-note', 'We’ll clear U.S. immigration and customs here before EY 1 departs at 3:35am', 'If Etihad confirms preclearance is operating for EY 1, we’ll clear U.S. immigration and customs here. Otherwise, clear at JFK');
@@ -8300,6 +8328,76 @@ customElements.define('loop-loader', LoopLoader);
       if (!btn.closest('.day-card').querySelector('.activity-row')) btn.remove();
     });
     if (location.hash.indexOf(HASH_PREFIX) === 0) window.openCardBrowser(decodeURIComponent(location.hash.slice(HASH_PREFIX.length)), { fromHash: true });
+  });
+})();
+</script>
+<dialog id="pearl-lounge-guide" class="lounge-guide" aria-labelledby="pearl-lounge-guide-title">
+  <header class="lounge-guide-head">
+    <div><p class="lounge-guide-kicker">Abu Dhabi · Terminal A</p><h2 id="pearl-lounge-guide-title">Pearl Lounge guide</h2></div>
+    <form method="dialog"><button class="lounge-guide-close" type="submit" aria-label="Close lounge guide" autofocus>×</button></form>
+  </header>
+  <div class="lounge-guide-content">
+    <section class="lounge-guide-plan">
+      <h3>Do this first</h3>
+      <ol>
+        <li><strong>Ask for shower slots at reception.</strong> Confirm the price and wait, especially if several people want one.</li>
+        <li><strong>Ask to see the premium area before paying.</strong> Upgrade only if it&rsquo;s quieter or the food is better that night.</li>
+        <li><strong>Aim to reach U.S. preclearance by 01:35 local</strong> if EY&nbsp;1 still departs at 03:35. Follow Etihad&rsquo;s instructions on the day; preclearance closes an hour before departure.</li>
+      </ol>
+    </section>
+    <section>
+      <h3>Where to go</h3>
+      <p>Pearl is open 24 hours, airside in Terminal A, Pier D near gate D43. Follow the Pearl Lounge signs after transit security. The standard lounge has a hot and cold buffet, drinks and quiet seating.</p>
+    </section>
+    <section>
+      <h3>Visa access and timing</h3>
+      <p>Two eligible Visa Airport Companion memberships with one guest each can cover four. Check both passes and confirm the visit length in the app or at reception; don&rsquo;t assume the three-hour paid rate applies to Visa visits. If eating straight away, use the lounge on arrival. If showers and rest matter more, consider starting around 22:30 for a two-hour visit.</p>
+    </section>
+    <section>
+      <h3>Showers and the premium area</h3>
+      <p>There are 12 private shower rooms with towels and toiletries. A reseller lists showers at about <strong>AED&nbsp;100 per person</strong>. A separate listing quotes about <strong>AED&nbsp;39 per person</strong> for the premium area with terrace. These aren&rsquo;t confirmed desk prices; ask if the upgrade applies to Visa/DragonPass entry, adds time, or offers different food. Don&rsquo;t count on buying into Etihad&rsquo;s separate Business Lounge: its paid offer excludes U.S. flights.</p>
+    </section>
+    <section>
+      <h3>Free fallback: Sukoon</h3>
+      <p>Find the 24-hour quiet area near gate C42 for recliners and blankets. It&rsquo;s a good place to rest outside the lounge visit.</p>
+    </section>
+    <section class="lounge-guide-sources">
+      <h3>Check details online</h3>
+      <ul>
+        <li><a href="https://www.zayedinternationalairport.ae/en/shop-dine-and-experience/hotel-and-lounges/lounges/pearl-lounge" target="_blank" rel="noopener noreferrer">Airport: Pearl Lounge</a> · <a href="https://www.zayedinternationalairport.ae/en/plan-and-prepare/passenger-assistance/passenger-area-sukoon" target="_blank" rel="noopener noreferrer">Sukoon</a></li>
+        <li><a href="https://www.etihad.com/en/abu-dhabi/us-cbp-preclearance" target="_blank" rel="noopener noreferrer">Etihad: U.S. preclearance</a> · <a href="https://www.etihad.com/en/plan/fly-with-etihad/lounges" target="_blank" rel="noopener noreferrer">Lounge eligibility</a></li>
+        <li>Indicative prices: <a href="https://loungeease.com/lounge/abu-dhabi-international-airport-terminal-a-pearl-lounge?offer=0" target="_blank" rel="noopener noreferrer">showers</a> · <a href="https://www.loungepair.com/at/AUH/abu-dhabi-international-airport-terminal-a-pearl-lounge/" target="_blank" rel="noopener noreferrer">premium area</a></li>
+      </ul>
+    </section>
+  </div>
+</dialog>
+<script>
+(() => {
+  const guide = document.getElementById('pearl-lounge-guide');
+  let opener;
+  document.addEventListener('click', event => {
+    const button = event.target.closest('[data-open-pearl-guide]');
+    if (!button || guide.open) return;
+    opener = button;
+    guide.scrollTop = 0;
+    guide.showModal();
+  });
+  let downOnBackdrop = false;
+  const outside = event => {
+    const box = guide.getBoundingClientRect();
+    return event.target === guide &&
+      (event.clientX < box.left || event.clientX >= box.right ||
+       event.clientY < box.top || event.clientY >= box.bottom);
+  };
+  guide.addEventListener('pointerdown', event => { downOnBackdrop = outside(event); });
+  guide.addEventListener('click', event => {
+    if (downOnBackdrop && outside(event)) guide.close();
+    downOnBackdrop = false;
+  });
+  guide.addEventListener('close', () => {
+    downOnBackdrop = false;
+    if (opener?.isConnected) opener.focus({ preventScroll: true });
+    opener = null;
   });
 })();
 </script>
