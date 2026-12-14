@@ -6554,7 +6554,7 @@ customElements.define('loop-loader', LoopLoader);
     notices('d6', 'Leave Bayside promptly after the cruise and allow time for Wynwood parking.', 'Leave Bayside by 4:25pm for Wynwood parking and the planned 5pm entry. No boat cruise is in this plan.');
     fix('d8', 'Begin drive back to Miami', '.act-note', 'We drive most of the way up the Keys in daylight; sunset is about 5:45pm, and we reach the mainland around dusk.', 'Sunset is around 5:45pm, so expect to finish the drive after dark. The 7pm arrival is a target, not a deadline.');
     notices('d8', 'Robbie’s dock price and Bahia Honda’s fee come from recent listings, so confirm them on the day.', 'Robbie’s lists $2.50 per person for the dock. Florida State Parks lists $8 per vehicle plus $0.50 per person at Bahia Honda ($10 for four).');
-    notices('d9', 'the Tinsel Tuesday 2-for-$49 deal works out about the same.', 'the current Tinsel Tuesday offer is $55 per pair before fees; only use it if we cut the Keys day short or rearrange it, not after a planned 7pm return.');
+    notices('d9', 'the Tinsel Tuesday 2-for-$49 deal works out about the same.', 'the current Tinsel Tuesday offer is $55 per pair before fees; decide and buy before 5pm on Tuesday, and only use it if we shorten or rearrange the Keys day.');
     fix('d9', 'Aerial shows begin', '.act-name', 'Aerial shows begin', 'Aerial shows');
     add('d9', 'Aerial shows', '6:30pm is a planning placeholder; use the posted show schedule.');
 
@@ -6617,10 +6617,19 @@ customElements.define('loop-loader', LoopLoader);
     fix('d21', 'Arrive MIA', '.act-note', 'The 7am disembarkation is a target, subject to ship clearance.', '7am is the scheduled dock time, not a guaranteed walk-off time.');
     fix('d22', 'Arrive LGA', '.act-note', 'Allow about 65–75 min all in, against ~45 in a car that Sunday traffic can just as easily stretch to 75.', 'Allow about 65–75 min for the transit leg, plus time to deplane and collect checked bags. Compare live road traffic before assuming a car is faster.');
     fix('d22', 'Check in · Rest', '.time-col', '4:45pm', 'Target ~5–5:30pm');
-    add('d22', 'Check in · Rest', 'This is a target, not a guaranteed arrival. If delayed, drop the bags and go to the theatre rather than waiting for rooms or dinner.');
-    fix('d22', "Early dinner · Joe's Pizza", '.time-col', '5:15pm', 'If time before 6pm');
-    add('d22', "Early dinner · Joe's Pizza", 'Skip pizza before the show if we cannot leave for the Minskoff by 6pm; eat after instead.');
-    notices('d22', "Leave Joe's by 6pm so we're seated well before the 6:30pm curtain.", 'Aim to be at the Minskoff by 6pm. If baggage or the transfer runs late, skip the hotel rest and pizza before the 6:30pm curtain.');
+    add('d22', 'Check in · Rest', 'Make this a bags-only drop if time is tight. The Minskoff does not accept or store luggage. If rooms aren’t ready, leave the bags with the hotel and go straight to the theatre.');
+    fix('d22', 'Check in · Rest', '.act-name', 'Check in · Rest · Freshen up', 'Drop bags at the RIU · Check in if time allows');
+    const pizza = row('d22', "Early dinner · Joe's Pizza");
+    const lionKing = row('d22', 'The Lion King');
+    if (pizza && lionKing && pizza.parentNode === lionKing.parentNode) {
+      fix('d22', "Early dinner · Joe's Pizza", '.act-note', 'Quick enough to be at the theatre by 6pm.', 'Go after the show so dinner does not compete with theatre arrival.');
+      fix('d22', "Early dinner · Joe's Pizza", '.time-col', '5:15pm', 'After the show');
+      fix('d22', "Early dinner · Joe's Pizza", '.act-name', 'Early dinner', 'Late dinner');
+      lionKing.after(pizza);
+    }
+    fix('d22', 'Times Square first look', '.act-note', "About 5 minutes up Broadway from Joe's into Times Square, with the Minskoff on its west side at 45th Street.", 'Go straight from the RIU to the Minskoff on West 45th Street for the 6pm doors.');
+    add('d22', 'The Lion King', 'Aim for 6pm doors; the theatre recommends arriving by 6:15pm and does not store luggage.');
+    notices('d22', "Leave Joe's by 6pm so we're seated well before the 6:30pm curtain.", 'Aim to be at the Minskoff by 6pm. Drop luggage at the RIU first; the theatre cannot store it. Dinner is after the show.');
     fix('d23', 'January sales', '.act-note', 'Best time in the entire trip to shop: our R50,000 shopping budget goes further now than at any other point.', 'Choose one main stop before the library; trying all three in 90 minutes leaves little shopping time.');
     add('d24', 'Central Park · Bethesda', 'Keep the Reservoir optional if the paths are icy or the loop is running long.');
     add('d25', 'Buy LIRR', 'Have TrainTime ready before leaving the hotel; leave enough time for the Jamaica transfer with luggage.');
