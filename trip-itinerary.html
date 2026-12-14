@@ -6491,6 +6491,141 @@ customElements.define('loop-loader', LoopLoader);
     document.querySelectorAll('.spend-table').forEach(recalcSpendTable);
     document.querySelectorAll('.summary-table[data-budget-key]').forEach(recalcBudgetTable);
   }
+  // Reconcile verified planning details after the family's saved edits load.
+  // Keep authored keys and personal content intact; only replace known stale copy.
+  function applyDecemberTravelAudit() {
+    const day = key => document.querySelector('.day-card[data-day-key="' + key + '"]');
+    const row = (key, title) => [...(day(key)?.querySelectorAll('.activity-row') || [])]
+      .find(item => item.querySelector('.act-name')?.textContent.includes(title));
+    const node = (key, title, cls) => row(key, title)?.querySelector(cls);
+    const replace = (root, before, after) => {
+      if (!root) return;
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      while (walker.nextNode()) {
+        const n = walker.currentNode;
+        n.textContent = n.textContent.replaceAll(before, after);
+      }
+    };
+    const fix = (key, title, cls, before, after) => replace(node(key, title, cls), before, after);
+    const add = (key, title, text) => {
+      const n = node(key, title, '.act-note');
+      if (n && !n.textContent.includes(text)) n.append(document.createTextNode(' ' + text));
+    };
+    const notices = (key, before, after) => day(key)?.querySelectorAll('.notice').forEach(n => replace(n, before, after));
+    const renameDay = (key, before, after) => replace(day(key)?.querySelector('.day-title'), before, after);
+
+    // 21–24 December: keep ticketed flights and booked pickups unchanged.
+    fix('d1', 'Leave home', '.act-note', 'a comfortable buffer before international check-in over the holiday rush.', 'about 2h 35m before departure. Prioritise bag drop and security over lounge time if queues are long.');
+    fix('d1', 'Leave home', '.act-note', 'a comfortable buffer before an international check-in over the holiday rush.', 'about 2h 35m before departure. Prioritise bag drop and security over lounge time if queues are long.');
+    fix('d1', 'Arrive Abu Dhabi', '.act-note', 'We’ll clear U.S. immigration and customs here before EY 1 departs at 3:35am', 'If Etihad confirms preclearance is operating for EY 1, we’ll clear U.S. immigration and customs here. Otherwise, clear at JFK');
+    add('d1', 'Arrive Abu Dhabi', 'Check the airline’s preclearance instructions before leaving the lounge; the 1:35am target assumes a 3:35am departure.');
+    fix('d2', 'Land at JFK', '.act-note', 'Etihad currently reports Abu Dhabi US preclearance temporarily closed, so allow for JFK processing; recheck before departure.', 'If preclearance was unavailable in Abu Dhabi, allow extra time for U.S. immigration and customs at JFK.');
+    add('d2', 'Private van', '10:30am is the booked pickup target, not a guarantee that bags are out. Check the voucher’s meeting instructions and wait window if baggage or immigration runs late.');
+    fix('d2', 'Union Square Holiday Market', '.act-note', 'Confirm the 2026 season dates and daily hours before we fly; Dec 22 is within the usual pre-Christmas window.', 'Urbanspace lists the market through 24 December; Tuesday hours are 11am–8pm.');
+    fix('d2', 'Arrive Arlo SoHo', '.act-note', "our rooms won't be ready until 3pm.", 'regular check-in starts at 3pm; earlier room access is not guaranteed.');
+    renameDay('d2', 'SoHo Walking Tour', 'Self-guided SoHo Walk');
+    fix('d3', 'Rockefeller Center Christmas tree', '.act-note', 'The tree is lit until midnight', 'The 2026 tree is lit until 1am on 23 December');
+    notices('d3', "The Rockefeller tree's 2026/27 dates still need confirming.", 'The Rockefeller tree stays on view through mid-January.');
+    notices('d3', "Confirm the tree's dates before we fly.", 'The tree is also a fallback for the January leg.');
+    add('d3', 'DUMBO & Brooklyn Heights', 'With only 50 minutes before the train, prioritise the DUMBO photo stop; do the full promenade only if we are ahead of schedule.');
+    fix('d4', 'Arrive LGA', '.act-note', "comfortably over American's 2-hour domestic guidance", "ahead of American’s 2-hour domestic guidance if the transfer runs to plan");
+    add('d4', 'Private SUV', 'A 1:25pm arrival still leaves two hours before departure; the 30-minute drive is an estimate, not a guarantee.');
+    fix('d4', 'Bags · UberXXL', '.act-note', 'Our UberXXL takes us', 'If the quoted UberXXL has not been booked, request it after collecting the bags and use the pickup pin shown in the app. It takes us');
+
+    // Miami and the Keys: verified addresses, hours, rates and contingencies.
+    fix('d5', 'First look at Ocean Drive', '.act-note', 'About 9 minutes on foot from the garage down to Ocean Drive.', 'Allow about 15–20 minutes on foot from the Pennsylvania Avenue garage to the Ocean Drive Art Deco strip.');
+    fix('d5', 'Collins Ave Garage', '.act-note', '~$3/hr · central and affordable.', 'City garage G9, near Lincoln Road. Check the posted holiday rate when entering; the parking allowance is an estimate.');
+    fix('d5', 'Collins Ave Garage', '.act-name', 'Collins Ave Garage · 1661 Collins Ave', 'Pennsylvania Avenue Garage (G9) · 1661 Pennsylvania Ave');
+    fix('d26', 'Drive to Greynolds Park', '.act-cost', 'Free (parking is free Mon to Thu)', 'Park entry free · Saturday parking $10 (about R182)');
+    add('d26', 'Drive to Greynolds Park', 'Miami-Dade lists a $10 weekend vehicle parking fee.');
+    const greynoldsTable = day('d26')?.querySelector('.spend-table');
+    if (greynoldsTable && !spendRows(greynoldsTable).some(r => /Greynolds.*parking/i.test(r.textContent))) {
+      greynoldsTable.querySelector('.total')?.before(makeSpendRow('Greynolds Park · Saturday parking', '~R182'));
+      recalcSpendTable(greynoldsTable);
+    }
+    add('d7', 'Miami Heat vs Charlotte Hornets', 'The arena lists 6pm tip-off. Keep digital tickets handy and leave oversized bags in the car before entering.');
+    fix('d6', 'Charge to 100%', '.act-note', 'The current off-peak window is 10pm–10am ($0.20/kWh), so 6:00am keeps it cheap.', 'Check the current rate in the Tesla before plugging in; the off-peak price and window can change.');
+    add('d6', 'Load up the Tesla', 'At the planned 8:45am arrival there is only 10 minutes’ slack before the 8:55am check-in deadline.');
+    fix('d6', 'Miami Design District', '.act-note', "We'll wander the public art, galleries, showrooms and design shops at our own pace. We can find something casual to eat as we go, rather than booking a fixed lunch.", 'Allow for the drive from Little Havana and parking. Pick one short design stop and a quick lunch; keep the 1:15pm departure for Bayside.');
+    fix('d6', 'Drive to Wynwood', '.act-note', '~10 min', 'allow time for driving and parking');
+    fix('d6', 'Drive to Wynwood', '.act-name', ' · ~10 min', ' · Allow for parking');
+    fix('d6', 'Drive to Wynwood', '.time-col', '4:45pm', '4:25pm');
+    fix('d6', 'Wynwood Walls', '.act-note', "We'll see them in the late-afternoon light.", 'A 5pm entry leaves time before the listed 6:30pm close (last entry 6pm). Allow for parking and separately confirm the day’s hours.');
+    notices('d6', 'Leave Bayside promptly after the cruise and allow time for Wynwood parking.', 'Leave Bayside by 4:25pm for Wynwood parking and the planned 5pm entry. No boat cruise is in this plan.');
+    fix('d8', 'Begin drive back to Miami', '.act-note', 'We drive most of the way up the Keys in daylight; sunset is about 5:45pm, and we reach the mainland around dusk.', 'Sunset is around 5:45pm, so expect to finish the drive after dark. The 7pm arrival is a target, not a deadline.');
+    notices('d8', 'Robbie’s dock price and Bahia Honda’s fee come from recent listings, so confirm them on the day.', 'Robbie’s lists $2.50 per person for the dock. Florida State Parks lists $8 per vehicle plus $0.50 per person at Bahia Honda ($10 for four).');
+    notices('d9', 'the Tinsel Tuesday 2-for-$49 deal works out about the same.', 'the current Tinsel Tuesday offer is $55 per pair before fees; only use it if we cut the Keys day short or rearrange it, not after a planned 7pm return.');
+    fix('d9', 'Aerial shows begin', '.act-name', 'Aerial shows begin', 'Aerial shows');
+    add('d9', 'Aerial shows', '6:30pm is a planning placeholder; use the posted show schedule.');
+
+    // The organizer and county have now published the 2026/27 NYE details.
+    fix('d10', 'Arrive Bayfront Park', '.act-note', '7:30pm is a planning target. Confirm the 2026/27 event, entry rules, opening time and road closures before booking.', 'The organiser confirms a 5pm opening. General admission is first come, first served; the free RSVP is available but does not guarantee access. 7:30pm is a target, not a guaranteed arrival time.');
+    fix('d10', 'Arrive Bayfront Park', '.act-cost', 'Free general admission · RSVP', 'Free general admission · RSVP optional');
+    fix('d10', 'Live performances', '.act-note', 'Line-up and show times for 31 December 2026 are still to be confirmed. The advertised Countdown Miami 2026 line-up belongs to the previous New Year celebration.', 'The 2027 Countdown has announced Afrojack, Sean Paul, Mario, Oscar De Leon and Wilfrido Vargas. Check the running order on the day; 8pm is not a confirmed set time.');
+    fix('d10', 'Live performances', '.act-name', 'Live performances begin', 'Live performances');
+    fix('d10', 'Live performances', '.time-col', '8:00pm', 'Evening');
+    add('d10', 'Uber home from Arsht Center', 'Miami-Dade has published Metromover service until 2am on 1 January. Confirm station access, closures and the exact pickup pin; the fixed-rate car is still to book unless we have a receipt.');
+    fix('d10', 'Uber home from Arsht Center', '.act-cost', 'Included in pre-booked car', 'Budgeted · car booking not verified');
+    notices('d10', 'RSVP for free general admission for all four on thecountdownmiami.com as soon as the 2026/27 event opens. In 2025 general admission was free with an RSVP and entry was first come, first served.', 'The 2027 event is published at thecountdownmiami.com/2027/. Free general admission is first come, first served; RSVP is available now.');
+    fix('d11', 'Cigar run', '.act-note', 'which is why the Dec 30 top-up now goes to 65%.', 'which is included in the 30 December top-up plan (70% target; use the car’s live estimate).');
+    fix('d11', 'Cigar run', '.act-note', "South Africa's duty-free allowance is 20 cigars per adult.", 'SARS allows up to 20 duty-free cigars per eligible traveller aged 18 or over, subject to the personal-use and baggage rules.');
+    renameDay('d12', 'Coconut Grove · ', '');
+    fix('d12', 'Off-peak top-up', '.act-note', 'We plug in before the planned off-peak window ends', 'Check the live tariff and plug in before the off-peak window ends if it is still offered');
+
+    const bookings = document.querySelector('.booking-list');
+    replace(bookings, 'RSVP free general admission x4 · thecountdownmiami.com · watch for 2026/27 release', 'free general admission for four · RSVP available at thecountdownmiami.com/2027/; entry subject to capacity');
+    replace(bookings, '12:30am Jan 1 pickup outside road closures', 'aim for 12:45–1:00am Jan 1 pickup outside road closures; confirm the pin and wait window');
+    replace(bookings, 'Tinsel Tuesday, Dec 29, if the weather favours it', 'Tinsel Tuesday only if the Keys day is rearranged');
+    const rsvp = day('d10')?.querySelector('[data-nye-rsvp]');
+    if (rsvp?.textContent.includes('as soon as the 2026/27 event opens')) {
+      const link = document.createElement('a');
+      link.href = 'https://thecountdownmiami.com/2027/';
+      link.target = '_blank';
+      link.rel = 'noopener';
+      link.textContent = 'Countdown Miami 2027';
+      rsvp.replaceChildren(link, document.createTextNode(' is published. Free general admission is first come, first served. RSVP is optional and does not guarantee entry; paid VIP is not in the plan.'));
+    }
+    fix('d22', 'Check in · Rest', '.act-note', 'The two Deluxe King rooms are confirmed and prepaid (US$1,259.61). The Deluxe Superior King with views is pending.', 'The current trip ledger records payment for all three RIU rooms. Keep all three hotel confirmations handy.');
+    fix('d22', 'Check in · Rest', '.act-cost', 'US$199.67 facility fee due for the two confirmed rooms', 'US$299.50 facility fees budgeted for all three rooms');
+    const riuIntro = document.querySelector('#panel-nyc2 .leg-intro');
+    replace(riuIntro, '2 king rooms confirmed · 1 view king pending', '3 rooms listed paid in the trip ledger · bring confirmations');
+    const riuTable = document.querySelector('[data-budget-key="accommodation"]');
+    replace(riuTable, '3 nights, room only, 2 rooms confirmed and 1 pending', '3 nights, room only, all 3 room charges recorded as paid');
+    replace(riuTable, 'including about US$300 in facility fees. This assumes all rooms are at RIU.', 'including US$299.50 in budgeted facility fees due at the hotel.');
+
+    // Cruise and onward connections: distinguish targets from boarding rules.
+    add('d13', 'Norwegian Aqua check-in', 'Bring the eDocs and passports for all cabins. Treat 9:15am as a luggage and handover target, not a check-in appointment; follow the slot on each eDoc.');
+    fix('d13', 'Norwegian Aqua check-in', '.time-col', '9:15am', 'Per eDocs');
+    fix('d13', 'Board Norwegian Aqua', '.time-col', '12:00pm', 'When boarding opens');
+    fix('d14', 'Board Norwegian Aqua', '.time-col', '12:00pm', 'After boarding');
+    fix('d14', 'Board Norwegian Aqua', '.act-name', 'Board Norwegian Aqua · Explore the ship', 'Explore Norwegian Aqua · Lunch and cabins');
+    fix('d14', 'Explore Norwegian Aqua', '.act-note', 'Settle into our cabins, lunch on board.', 'Have lunch and explore; settle into the cabins once they’re released.');
+    fix('d15', 'Full day at sea', '.act-cost', 'All included', 'Main dining included · spa, casino and some extras cost more');
+    fix('d19', 'Full day at sea', '.act-note', 'Mid-cruise rest day.', 'Rest day after the three port calls.');
+    fix('d19', 'Full day at sea', '.act-note', 'Halfway point: a good moment to review photos and savour the trip so far.', 'A good moment to review photos before the final island day.');
+    fix('d19', 'Full day at sea', '.act-cost', 'All included', 'Main dining included · spa and some extras cost more');
+    fix('d20', 'Great Stirrup Cay', '.act-cost', 'All included (lunch on island)', 'Beach and included dining · optional upgrades cost extra');
+    add('d16', 'Norwegian Aqua docks', 'Use the ship’s time and the all-aboard time in the Freestyle Daily; the buggy tour stays provisional until both reservations are checked.');
+    add('d17', 'Lime Out · Taco Taxi', 'Check the shuttle’s boarding cutoff on the voucher. If the return runs late, skip Paradise Point and go straight to the buggy return; keep the driver alcohol-free.');
+    fix('d17', 'Paradise Point by buggy', '.act-name', 'Paradise Point by buggy', 'Optional · Paradise Point by buggy');
+    add('d18', 'Walk back to the ship', 'The ship’s published time takes precedence over local time or the app.');
+
+    // New York return: the show is paid, dinner is flexible, and arrival is not a promise.
+    fix('d21', 'Target disembarkation', '.time-col', '7:00am', 'Once cleared');
+    fix('d21', 'Target disembarkation', '.act-note', '~R650 allowance · only ~15–20 min from Port Miami to Miami International Airport, so the real fare should come in well under it.', 'Walk off early once the ship is cleared. Budget ~R650 for the ride and allow extra time for terminal exit, rideshare pickup and traffic.');
+    fix('d21', 'Arrive MIA', '.time-col', '8:00am', 'By 10:15am');
+    fix('d21', 'Arrive MIA', '.act-note', 'The 7am disembarkation is a target, subject to ship clearance.', '7am is the scheduled dock time, not a guaranteed walk-off time.');
+    fix('d22', 'Arrive LGA', '.act-note', 'Allow about 65–75 min all in, against ~45 in a car that Sunday traffic can just as easily stretch to 75.', 'Allow about 65–75 min for the transit leg, plus time to deplane and collect checked bags. Compare live road traffic before assuming a car is faster.');
+    fix('d22', 'Check in · Rest', '.time-col', '4:45pm', 'Target ~5–5:30pm');
+    add('d22', 'Check in · Rest', 'This is a target, not a guaranteed arrival. If delayed, drop the bags and go to the theatre rather than waiting for rooms or dinner.');
+    fix('d22', "Early dinner · Joe's Pizza", '.time-col', '5:15pm', 'If time before 6pm');
+    add('d22', "Early dinner · Joe's Pizza", 'Skip pizza before the show if we cannot leave for the Minskoff by 6pm; eat after instead.');
+    notices('d22', "Leave Joe's by 6pm so we're seated well before the 6:30pm curtain.", 'Aim to be at the Minskoff by 6pm. If baggage or the transfer runs late, skip the hotel rest and pizza before the 6:30pm curtain.');
+    fix('d23', 'January sales', '.act-note', 'Best time in the entire trip to shop: our R50,000 shopping budget goes further now than at any other point.', 'Choose one main stop before the library; trying all three in 90 minutes leaves little shopping time.');
+    add('d24', 'Central Park · Bethesda', 'Keep the Reservoir optional if the paths are icy or the loop is running long.');
+    add('d25', 'Buy LIRR', 'Have TrainTime ready before leaving the hotel; leave enough time for the Jamaica transfer with luggage.');
+  }
+
   // Older saved spend tables can still contain rows removed from the plan.
   function applyReconciledTripSpend() {
     const oldTitles = {
@@ -6621,6 +6756,7 @@ customElements.define('loop-loader', LoopLoader);
     applySelfGuidedSohoWalk();
     applySeptemberQA();
     applyReconciledTripSpend();
+    applyDecemberTravelAudit();
     renderTransitReferences();
     renderTransferFeePills();
     renderHeroSunTimes();
