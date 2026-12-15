@@ -1384,32 +1384,34 @@
     @keyframes cv-in-plain{from{opacity:0;}to{opacity:1;}}
     @keyframes cv-out-fade-plain{to{opacity:0;}}
   }
-  /* The guide stays in the cached itinerary shell, not in the scrolling row. */
-  .lounge-guide-trigger{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 12px;margin-top:5px;border:1px solid var(--border2);border-radius:999px;background:var(--accent-bg);color:var(--accent-text);font:700 13px var(--sans);cursor:pointer;}
-  .lounge-guide-trigger:hover{border-color:var(--accent-text);}
-  .lounge-guide-trigger:focus-visible,.lounge-guide :is(button,a):focus-visible{outline:2px solid var(--accent-text);outline-offset:3px;}
-  html:has(.lounge-guide[open]){overflow:hidden;}
-  .lounge-guide{position:fixed;inset:auto 0 0;box-sizing:border-box;width:min(100%,38rem);max-width:100%;max-height:88vh;max-height:88dvh;margin:0 auto;padding:0;border:1px solid var(--border);border-radius:22px 22px 0 0;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;background:var(--card);color:var(--text);box-shadow:var(--shadow);}
-  .lounge-guide[open]{animation:lounge-guide-enter .21s ease-out both;}
-  @keyframes lounge-guide-enter{from{transform:translateY(100%);}to{transform:translateY(0);}}
-  .lounge-guide::backdrop{background:rgba(10,15,20,.58);}
-  .lounge-guide-head{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:16px clamp(15px,5vw,26px) 14px;background:var(--card);border-bottom:1px solid var(--border);}
-  .lounge-guide-kicker{margin:0 0 3px;color:var(--accent-text);font:600 11px var(--mono);letter-spacing:.035em;text-transform:uppercase;}
-  .lounge-guide h2{margin:0;font:800 clamp(22px,6vw,30px)/1.13 var(--serif);letter-spacing:-.03em;}
-  .lounge-guide-close{display:grid;place-items:center;width:44px;height:44px;flex:none;border:1px solid var(--border2);border-radius:999px;background:var(--bg3);color:var(--text);font-size:23px;cursor:pointer;}
-  .lounge-guide-content{padding:16px clamp(15px,5vw,26px) max(22px,env(safe-area-inset-bottom));font:400 15px/1.45 var(--sans);}
-  .lounge-guide-plan{margin:0 0 17px;padding:12px 14px;border-radius:var(--radius-sm);background:var(--accent-bg);}
-  .lounge-guide-plan ol{margin:6px 0 0;padding-left:20px;}
-  .lounge-guide-plan li+li{margin-top:4px;}
-  .lounge-guide h3{margin:14px 0 3px;font-size:15px;line-height:1.3;}
-  .lounge-guide-plan h3{margin-top:0;color:var(--accent-text);}
-  .lounge-guide-content p{margin:0;color:var(--text2);}
-  .lounge-guide-content ul{margin:4px 0 0;padding-left:20px;}
-  .lounge-guide-content li::marker{color:var(--accent-text);}
-  .lounge-guide .lounge-guide-sources{margin-top:18px;padding-top:3px;border-top:1px solid var(--border);}
-  .lounge-guide a{color:var(--accent-text);text-underline-offset:2px;}
-  @media(min-width:641px){.lounge-guide{bottom:16px;border-radius:22px;}}
-  @media(prefers-reduced-motion:reduce){.lounge-guide[open]{animation:none;}}
+  /* Guides live in the cached itinerary shell. */
+  .activity-guide-trigger{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 12px;margin-top:5px;border:1px solid var(--border2);border-radius:999px;background:var(--accent-bg);color:var(--accent-text);font:700 13px var(--sans);cursor:pointer;}
+  .cv-sheet .activity-guide-trigger{margin-top:14px;}
+  .cv-action+.activity-guide-trigger{margin-inline-start:8px;}
+  .activity-guide-trigger:hover{border-color:var(--accent-text);}
+  .activity-guide-trigger:focus-visible,.activity-guide :is(button,a):focus-visible{outline:2px solid var(--accent-text);outline-offset:3px;}
+  html:has(.activity-guide[open]){overflow:hidden;}
+  .activity-guide{position:fixed;inset:auto 0 0;box-sizing:border-box;width:min(100%,38rem);max-width:100%;max-height:88vh;max-height:88dvh;margin:0 auto;padding:0;border:1px solid var(--border);border-radius:22px 22px 0 0;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;background:var(--card);color:var(--text);box-shadow:var(--shadow);}
+  .activity-guide[open]{animation:activity-guide-enter .21s ease-out both;}
+  @keyframes activity-guide-enter{from{transform:translateY(100%);}to{transform:translateY(0);}}
+  .activity-guide::backdrop{background:rgba(10,15,20,.58);}
+  .activity-guide-head{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:16px clamp(15px,5vw,26px) 14px;background:var(--card);border-bottom:1px solid var(--border);}
+  .activity-guide-kicker{margin:0 0 3px;color:var(--accent-text);font:600 11px var(--mono);letter-spacing:.035em;text-transform:uppercase;}
+  .activity-guide h2{margin:0;font:800 clamp(22px,6vw,30px)/1.13 var(--serif);letter-spacing:-.03em;}
+  .activity-guide-close{display:grid;place-items:center;width:44px;height:44px;flex:none;border:1px solid var(--border2);border-radius:999px;background:var(--bg3);color:var(--text);font-size:23px;cursor:pointer;}
+  .activity-guide-content{padding:16px clamp(15px,5vw,26px) max(22px,env(safe-area-inset-bottom));font:400 15px/1.45 var(--sans);}
+  .activity-guide-plan{margin:0 0 17px;padding:12px 14px;border-radius:var(--radius-sm);background:var(--accent-bg);}
+  .activity-guide-plan ol{margin:6px 0 0;padding-left:20px;}
+  .activity-guide-plan li+li{margin-top:4px;}
+  .activity-guide h3{margin:14px 0 3px;font-size:15px;line-height:1.3;}
+  .activity-guide-plan h3{margin-top:0;color:var(--accent-text);}
+  .activity-guide-content p{margin:0;color:var(--text2);}
+  .activity-guide-content ul{margin:4px 0 0;padding-left:20px;}
+  .activity-guide-content li::marker{color:var(--accent-text);}
+  .activity-guide .activity-guide-sources{margin-top:18px;padding-top:3px;border-top:1px solid var(--border);}
+  .activity-guide a{color:var(--accent-text);text-underline-offset:2px;}
+  @media(min-width:641px){.activity-guide{bottom:16px;border-radius:22px;}}
+  @media(prefers-reduced-motion:reduce){.activity-guide[open]{animation:none;}}
 </style>
 </head>
 <body>
@@ -1499,7 +1501,7 @@
       </div>
       <div class="day-card-body">
         <div class="activities">
-<div class="activity-row"><div class="time-col">6:00am</div><div class="act-body"><div class="act-name">Wake up · Final pack</div><div class="act-note">Early start: the journey begins the moment we walk out the door.</div></div></div><div class="activity-row"><div class="time-col">6:30am</div><div class="act-body"><div class="act-name">Leave home · Drive to OR Tambo</div><div class="act-note">35–45 min drive. We're aiming to get to the airport by 7:15am, a comfortable buffer before an international check-in over the holiday rush.</div><div class="act-rating" data-ta="slow-lounge-jnb" data-ta-name></div><div class="act-notes"><div class="act-fineprint act-note-row"><span class="act-note-text">No access limits. Lounge open 24/7</span></div></div></div></div><div class="activity-row"><div class="time-col">9:50am</div><div class="act-body"><div class="act-name">EY 748 departs OR Tambo (JNB)</div><div class="act-note">7h 55m · Boeing 787-9 · Economy Deluxe.</div><div class="act-cost">Flights pre-paid</div></div></div><div class="activity-row"><div class="time-col">7:45pm</div><div class="act-body"><div class="act-name">Arrive Abu Dhabi · Zayed International</div><div class="act-note">7h 50m layover before we continue on to JFK. Stretch our legs, grab dinner airside.</div></div></div><div class="activity-row"><div class="time-col">8:15pm</div><div class="act-body"><div class="act-name">Pearl Lounge · Terminal A, International Departures, Airside, Level 5</div><div class="act-note">Ramo and Fez both have access, each with 1 free guest. Allow ~30 min to deplane and clear transit security first.</div><div class="act-rating" data-ta="pearl-lounge" data-ta-name></div><button class="lounge-guide-trigger" type="button" data-open-pearl-guide aria-haspopup="dialog" aria-controls="pearl-lounge-guide">Lounge guide <span aria-hidden="true">↑</span></button><div class="act-notes"><div class="act-fineprint act-note-row"><span class="act-note-text">Maximum stay: 2 hours</span></div></div></div></div><div class="activity-row"><div class="time-col">Dec 22, 3:35am</div><div class="act-body"><div class="act-name">EY 1 departs Abu Dhabi · Overnight to JFK</div><div class="act-note">14h 25m · Airbus A350-1000 · Economy Deluxe. Try to get some sleep, we land into Christmas week.</div><div class="act-cost">Flights pre-paid</div></div></div>
+<div class="activity-row"><div class="time-col">6:00am</div><div class="act-body"><div class="act-name">Wake up · Final pack</div><div class="act-note">Early start: the journey begins the moment we walk out the door.</div></div></div><div class="activity-row"><div class="time-col">6:30am</div><div class="act-body"><div class="act-name">Leave home · Drive to OR Tambo</div><div class="act-note">35–45 min drive. We're aiming to get to the airport by 7:15am, a comfortable buffer before an international check-in over the holiday rush.</div><div class="act-rating" data-ta="slow-lounge-jnb" data-ta-name></div><div class="act-notes"><div class="act-fineprint act-note-row"><span class="act-note-text">No access limits. Lounge open 24/7</span></div></div></div></div><div class="activity-row"><div class="time-col">9:50am</div><div class="act-body"><div class="act-name">EY 748 departs OR Tambo (JNB)</div><div class="act-note">7h 55m · Boeing 787-9 · Economy Deluxe.</div><div class="act-cost">Flights pre-paid</div></div></div><div class="activity-row"><div class="time-col">7:45pm</div><div class="act-body"><div class="act-name">Arrive Abu Dhabi · Zayed International</div><div class="act-note">7h 50m layover before we continue on to JFK. Stretch our legs, grab dinner airside.</div></div></div><div class="activity-row"><div class="time-col">8:15pm</div><div class="act-body"><div class="act-name">Pearl Lounge · Terminal A, International Departures, Airside, Level 5</div><div class="act-note">Ramo and Fez both have access, each with 1 free guest. Allow ~30 min to deplane and clear transit security first.</div><div class="act-rating" data-ta="pearl-lounge" data-ta-name></div><button class="activity-guide-trigger" type="button" data-open-guide aria-haspopup="dialog" aria-controls="pearl-lounge-guide">Lounge guide <span aria-hidden="true">↑</span></button><div class="act-notes"><div class="act-fineprint act-note-row"><span class="act-note-text">Maximum stay: 2 hours</span></div></div></div></div><div class="activity-row"><div class="time-col">Dec 22, 3:35am</div><div class="act-body"><div class="act-name">EY 1 departs Abu Dhabi · Overnight to JFK</div><div class="act-note">14h 25m · Airbus A350-1000 · Economy Deluxe. Try to get some sleep, we land into Christmas week.</div><div class="act-cost">Flights pre-paid</div></div></div>
         </div>
       </div>
     </div>
@@ -1531,7 +1533,7 @@
 <div class="activity-row"><div class="time-col">3:00pm</div><div class="act-body"><div class="act-name">Union Square Holiday Market · Casual lunch &amp; browse</div><div class="act-note">Outdoor holiday stalls at the south end of Union Square, with food, hot drinks and local makers. Eat casually here, pick up a few gifts if something catches our eye, then head back to Arlo SoHo for the planned rest. Confirm the 2026 season dates and daily hours before we fly; Dec 22 is within the usual pre-Christmas window.</div><div class="act-cost">Use existing lunch &amp; snack allowance</div><div class="act-rating" data-ta="union-square-holiday-market" data-ta-name></div></div></div>
 <div class="activity-row has-thumb"><div class="time-col">4:00pm</div><div class="act-body"><div class="act-name">Check in · Rooms ready · Rest</div><div class="act-note">Two to three hours of downtime before dinner. We've been travelling since Dec 21 via Abu Dhabi: the rest is earned.</div><div class="act-cost">Accommodation pre-paid · urban fee ~$254.75 at the property</div></div><img class="act-thumb" src="assets/nyc-miami-2026/thumb-arlo-king-courtyard.jpg" alt="Check in · rooms ready · rest" onclick="openLightbox(this.src,'Check in · rooms ready · rest')" loading="lazy" decoding="async"></div>
 <div class="activity-row"><div class="time-col">5:30pm</div><div class="act-body"><div class="act-name">Get ready for dinner</div></div></div>
-<div class="activity-row"><div class="time-col">6:00pm</div><div class="act-body"><div class="act-name">Birthday dinner · Shanghai 21 · Chinatown</div><div class="act-note">~20 min east from the Arlo along Canal St, then down Mott St. First stop is Mei Lai Wah (41 Mott St), a Chinatown bakery since 1968: a pineapple BBQ pork bun each, eaten on the pavement. It closes at 7:30pm, and the cash queue is usually the shorter one. Then a few doors down to Shanghai 21 (21 Mott St) for a proper sit-down: soup dumplings (about $10 to $12 for six), the spicy-sweet Szechuan wontons and whatever else the table fancies. Walk-in only, no reservations, and it closes at 8:30pm, so aim to be seated by 6:30 and leave enough time to reach Radio City. If everyone would rather eat fast and get to bed, Xi'an Famous Foods (45 Bayard St, round the corner, open till 9pm) does hand-pulled spicy cumin lamb noodles at the counter.</div><div class="act-cost">~R1,300–R1,800 for 4 (~$70–$100)</div><div class="act-rating" data-ta="shanghai-21" data-ta-name></div></div></div><div class="activity-row"><div class="time-col">8:00pm</div><div class="act-body"><div class="act-name">Christmas Spectacular Starring the Radio City Rockettes · Radio City Music Hall</div><div class="act-note">A birthday-night curtain call at Radio City, 1260 Avenue of the Americas between 50th and 51st Streets. The 8:00pm performance is listed for Tue 22 Dec 2026; allow time for security and the walk in from dinner. The show runs about 90 minutes. Four tickets purchased on 21 October 2026: $540 total ($135 per person), paid at R9,221.70.</div><div class="act-cost">Paid · R9,221.70 ($540 total · 4 tickets)</div><div class="act-rating" data-ta="rockettes" data-ta-name></div></div></div>
+<div class="activity-row"><div class="time-col">6:00pm</div><div class="act-body"><div class="act-name">Birthday dinner · Shanghai 21 · Chinatown</div><div class="act-note">~20 min east from the Arlo along Canal St, then down Mott St. First stop is Mei Lai Wah (41 Mott St), a Chinatown bakery since 1968: a pineapple BBQ pork bun each, eaten on the pavement. It closes at 7:30pm, and the cash queue is usually the shorter one. Then a few doors down to Shanghai 21 (21 Mott St) for a proper sit-down: soup dumplings (about $10 to $12 for six), the spicy-sweet Szechuan wontons and whatever else the table fancies. Walk-in only, no reservations, and it closes at 8:30pm, so aim to be seated by 6:30 and leave enough time to reach Radio City. If everyone would rather eat fast and get to bed, Xi'an Famous Foods (45 Bayard St, round the corner, open till 9pm) does hand-pulled spicy cumin lamb noodles at the counter.</div><div class="act-cost">~R1,300–R1,800 for 4 (~$70–$100)</div><div class="act-rating" data-ta="shanghai-21" data-ta-name></div></div></div><div class="activity-row"><div class="time-col">8:00pm</div><div class="act-body"><div class="act-name">Christmas Spectacular Starring the Radio City Rockettes · Radio City Music Hall</div><div class="act-note">A birthday-night curtain call at Radio City, 1260 Avenue of the Americas between 50th and 51st Streets. The 8:00pm performance is listed for Tue 22 Dec 2026; allow time for security and the walk in from dinner. The show runs about 90 minutes. Four tickets purchased on 21 October 2026: $540 total ($135 per person), paid at R9,221.70.</div><div class="act-cost">Paid · R9,221.70 ($540 total · 4 tickets)</div><div class="act-rating" data-ta="rockettes" data-ta-name></div><button class="activity-guide-trigger" type="button" data-open-guide aria-haspopup="dialog" aria-controls="rockettes-guide">Rockettes guide <span aria-hidden="true">↑</span></button></div></div>
         </div>
 <div class="notice notice-accent">Dinner is how we like to eat anywhere. Local, casual and good. Then the Rockettes: a proper birthday-night finale at Radio City. Tickets are purchased. Leave Chinatown in time for the 8pm curtain.</div>
 <div class="spend-table"><div class="spend-row"><span>Free Tours by Foot · $80 tip</span><span>~R1,456</span></div><div class="spend-row"><span>Union Square lunch &amp; market bites</span><span>~R400</span></div><div class="spend-row"><span>Birthday dinner · Mei Lai Wah &amp; Shanghai 21</span><span>~R1,300–R1,800</span></div><div class="spend-row total"><span>Total</span><span>~R3,156–R3,656</span></div></div>
@@ -2751,7 +2753,7 @@ customElements.define('loop-loader', LoopLoader);
     }
   }
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') {
+    if (e.key === 'Escape' && !document.querySelector('.activity-guide[open]')) {
       document.getElementById('lightbox').classList.remove('open');
       document.body.style.overflow = '';
       document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('open'));
@@ -7442,6 +7444,7 @@ customElements.define('loop-loader', LoopLoader);
       transitMeta: transitMeta ? transitMeta.outerHTML : '',
       flight: row.querySelector('.flight-trigger[data-flight]'),
       ticket: row.querySelector('.flight-trigger[data-ticket]'),
+      guide: row.querySelector('[data-open-guide]')?.outerHTML || '',
       goal: row.dataset.goal || ''
     };
   }
@@ -7786,6 +7789,7 @@ customElements.define('loop-loader', LoopLoader);
         + creditHtml(image.sharp || image.src)
         + (s.flight ? '<button type="button" class="cv-action" data-act="flight">' + ICON.plane + 'View flight details</button>' : '')
         + (s.ticket ? '<button type="button" class="cv-action" data-act="ticket">' + ICON.ticket + 'View tickets</button>' : '')
+        + s.guide
         // Wide layouts only (CSS): stands in for the photo's thumbnail rail.
         + (item.i + 1 < item.day.rows.length
           ? '<div class="cv-later"><div class="cv-section-label">Later today</div>' + stopListHtml(item.day.first + 2 + item.i, Math.min(item.day.first + 1 + item.day.rows.length, item.day.first + 6 + item.i)) + (item.day.rows.length - item.i - 1 > 4 ? '<button type="button" class="cv-later-all" data-go="' + item.day.first + '">All ' + item.day.rows.length + ' stops today</button>' : '') + '</div>'
@@ -8170,7 +8174,7 @@ customElements.define('loop-loader', LoopLoader);
   // lightbox or a modal is up, every key belongs to it, not to the cards.
   window.addEventListener('keydown', e => {
     if (!root || e.metaKey || e.ctrlKey || e.altKey) return;
-    if (document.querySelector('.lightbox-overlay.open,.modal-overlay.open')) return;
+    if (document.querySelector('.lightbox-overlay.open,.modal-overlay.open,.activity-guide[open]')) return;
     const n = Number(e.key);
     if (e.key === 'Escape') closeBrowser();
     else if (e.key === 'ArrowRight') step(1);
@@ -8331,13 +8335,13 @@ customElements.define('loop-loader', LoopLoader);
   });
 })();
 </script>
-<dialog id="pearl-lounge-guide" class="lounge-guide" aria-labelledby="pearl-lounge-guide-title">
-  <header class="lounge-guide-head">
-    <div><p class="lounge-guide-kicker">Abu Dhabi · Terminal A</p><h2 id="pearl-lounge-guide-title">Pearl Lounge guide</h2></div>
-    <form method="dialog"><button class="lounge-guide-close" type="submit" aria-label="Close lounge guide" autofocus>×</button></form>
+<dialog id="pearl-lounge-guide" class="activity-guide" aria-labelledby="pearl-lounge-guide-title">
+  <header class="activity-guide-head">
+    <div><p class="activity-guide-kicker">Abu Dhabi · Terminal A</p><h2 id="pearl-lounge-guide-title">Pearl Lounge guide</h2></div>
+    <form method="dialog"><button class="activity-guide-close" type="submit" aria-label="Close lounge guide" autofocus>×</button></form>
   </header>
-  <div class="lounge-guide-content">
-    <section class="lounge-guide-plan">
+  <div class="activity-guide-content">
+    <section class="activity-guide-plan">
       <h3>Do this first</h3>
       <ol>
         <li><strong>Ask for shower slots at reception.</strong> Confirm the price and wait, especially if several people want one.</li>
@@ -8361,7 +8365,7 @@ customElements.define('loop-loader', LoopLoader);
       <h3>Free fallback: Sukoon</h3>
       <p>Find the 24-hour quiet area near gate C42 for recliners and blankets. It&rsquo;s a good place to rest outside the lounge visit.</p>
     </section>
-    <section class="lounge-guide-sources">
+    <section class="activity-guide-sources">
       <h3>Check details online</h3>
       <ul>
         <li><a href="https://www.zayedinternationalairport.ae/en/shop-dine-and-experience/hotel-and-lounges/lounges/pearl-lounge" target="_blank" rel="noopener noreferrer">Airport: Pearl Lounge</a> · <a href="https://www.zayedinternationalairport.ae/en/plan-and-prepare/passenger-assistance/passenger-area-sukoon" target="_blank" rel="noopener noreferrer">Sukoon</a></li>
@@ -8371,33 +8375,76 @@ customElements.define('loop-loader', LoopLoader);
     </section>
   </div>
 </dialog>
+<dialog id="rockettes-guide" class="activity-guide" aria-labelledby="rockettes-guide-title">
+  <header class="activity-guide-head">
+    <div><p class="activity-guide-kicker">New York · Tue 22 Dec 2026</p><h2 id="rockettes-guide-title">Radio City Rockettes guide</h2></div>
+    <form method="dialog"><button class="activity-guide-close" type="submit" aria-label="Close Rockettes guide" autofocus>×</button></form>
+  </header>
+  <div class="activity-guide-content">
+    <section class="activity-guide-plan">
+      <h3>Do this first</h3>
+      <ol>
+        <li><strong>Save all four mobile tickets before leaving the hotel.</strong> Open the order in Ticketmaster and add the tickets to Apple Wallet or Google Wallet.</li>
+        <li><strong>Leave Chinatown by 6:00pm.</strong> If the Shanghai 21 queue runs long, grab a quick bite nearby to keep the subway buffer.</li>
+        <li><strong>Aim for 7:00pm at Radio City.</strong> That&rsquo;s when doors open. The venue asks us to arrive by 7:30pm for the 8:00pm curtain. Late seating may wait for a scene break.</li>
+      </ol>
+    </section>
+    <section>
+      <h3>Subway and entrances</h3>
+      <p>Take the uptown B or D from Grand St at Chrystie St to 47–50 Sts–Rockefeller Center and follow signs for W 50th St. Radio City Music Hall is at <strong>1260 Sixth Avenue</strong>. Use the W 50th or W 51st St entrance between Fifth and Sixth Avenues. The Sixth Avenue box office lobby also offers an accessible entrance.</p>
+    </section>
+    <section>
+      <h3>At the ticket scan</h3>
+      <p>One phone can hold all four tickets if we go in together. Use the live Ticketmaster barcode or wallet pass at the door. The itinerary&rsquo;s <strong>View tickets</strong> card shows our seats for reference. We&rsquo;re in <strong>Second Mezzanine 5 · Row H · Seats 508–511</strong>.</p>
+    </section>
+    <section>
+      <h3>Bags, food and payment</h3>
+      <p>Bring a small bag that fits under the seat. The venue screens bags and sets a maximum of 22 × 14 × 9 inches. Bag and coat checks are unavailable. Finish outside food and drinks before entry. Concessions are cashless, so use a card or mobile wallet.</p>
+    </section>
+    <section>
+      <h3>Show and trip back</h3>
+      <p>The show runs 90 minutes without an interval, so aim to use the restroom before curtain. It includes flashing lights and sudden loud effects. Put phones away during the performance. Expect to finish around 9:30pm. For Arlo SoHo, take the downtown 1 from 50th St at Broadway to Canal St at Varick St. Check MTA service before both rides.</p>
+    </section>
+    <section class="activity-guide-sources">
+      <h3>Check details online</h3>
+      <ul>
+        <li><a href="https://www.rockettes.com/christmas/faq/" target="_blank" rel="noopener noreferrer">Rockettes FAQ and venue policies</a></li>
+        <li><a href="https://www.ticketmaster.com/event/3C006457D16B20B2" target="_blank" rel="noopener noreferrer">Ticketmaster show listing</a> · <a href="https://help.ticketmaster.com/hc/en-us/articles/9612898725905-How-do-I-find-my-ticket-barcode" target="_blank" rel="noopener noreferrer">Mobile ticket instructions</a></li>
+        <li>MTA maps · <a href="https://www.mta.info/maps/subway-line-maps/b-line" target="_blank" rel="noopener noreferrer">B train</a> · <a href="https://www.mta.info/maps/subway-line-maps/d-line" target="_blank" rel="noopener noreferrer">D train</a> · <a href="https://www.mta.info/maps/subway-line-maps/1-line" target="_blank" rel="noopener noreferrer">1 train</a> · <a href="https://www.mta.info/" target="_blank" rel="noopener noreferrer">Service status</a></li>
+      </ul>
+    </section>
+  </div>
+</dialog>
 <script>
 (() => {
-  const guide = document.getElementById('pearl-lounge-guide');
   let opener;
   document.addEventListener('click', event => {
-    const button = event.target.closest('[data-open-pearl-guide]');
-    if (!button || guide.open) return;
+    const button = event.target.closest('[data-open-guide]');
+    if (!button) return;
+    const guide = document.getElementById(button.getAttribute('aria-controls'));
+    if (!guide?.classList.contains('activity-guide') || guide.open) return;
     opener = button;
-    guide.scrollTop = 0;
     guide.showModal();
+    guide.scrollTop = 0;
   });
-  let downOnBackdrop = false;
-  const outside = event => {
-    const box = guide.getBoundingClientRect();
-    return event.target === guide &&
-      (event.clientX < box.left || event.clientX >= box.right ||
-       event.clientY < box.top || event.clientY >= box.bottom);
-  };
-  guide.addEventListener('pointerdown', event => { downOnBackdrop = outside(event); });
-  guide.addEventListener('click', event => {
-    if (downOnBackdrop && outside(event)) guide.close();
-    downOnBackdrop = false;
-  });
-  guide.addEventListener('close', () => {
-    downOnBackdrop = false;
-    if (opener?.isConnected) opener.focus({ preventScroll: true });
-    opener = null;
+  document.querySelectorAll('dialog.activity-guide').forEach(guide => {
+    let downOnBackdrop = false;
+    const outside = event => {
+      const box = guide.getBoundingClientRect();
+      return event.target === guide &&
+        (event.clientX < box.left || event.clientX >= box.right ||
+         event.clientY < box.top || event.clientY >= box.bottom);
+    };
+    guide.addEventListener('pointerdown', event => { downOnBackdrop = outside(event); });
+    guide.addEventListener('click', event => {
+      if (downOnBackdrop && outside(event)) guide.close();
+      downOnBackdrop = false;
+    });
+    guide.addEventListener('close', () => {
+      downOnBackdrop = false;
+      if (opener?.isConnected) opener.focus({ preventScroll: true });
+      opener = null;
+    });
   });
 })();
 </script>
