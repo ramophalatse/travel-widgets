@@ -19,7 +19,7 @@
    never change and are media like any other. The page sends the list it uses
    (SAVE_URLS) and they are kept in MEDIA alongside the manifest's files. */
 
-const SHELL = 'ti-shell-v14';
+const SHELL = 'ti-shell-v15';
 const MEDIA = 'ti-media-v12';
 const SCOPE = new URL(self.registration.scope);
 
@@ -62,7 +62,8 @@ const BETWEEN_FILES_MS = 120;
 self.addEventListener('install', event => {
   // The shell is small and every entry matters, so a single failure should not
   // leave a half-built cache claiming to be complete: addAll is all-or-nothing.
-  event.waitUntil(caches.open(SHELL).then(c => c.addAll(SHELL_URLS)));
+  const requests = SHELL_URLS.map(url => new Request(url, { cache: 'reload' }));
+  event.waitUntil(caches.open(SHELL).then(c => c.addAll(requests)));
 });
 
 self.addEventListener('activate', event => {
@@ -231,7 +232,8 @@ self.addEventListener('fetch', event => {
    yesterday's copy, with the cache as the offline floor. */
 async function navigateFirst(req) {
   try {
-    const res = await fetch(req);
+    // Keep the PWA's offline copy authoritative over stale HTTP cache entries.
+    const res = await fetch(req, { cache: 'no-store' });
     if (res && res.ok) (await caches.open(SHELL)).put(req, res.clone());
     return res;
   } catch (e) {
