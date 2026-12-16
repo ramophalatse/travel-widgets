@@ -2376,6 +2376,7 @@
   const openingPage = 30;
   let shownState;
   let settledValue;
+  let lastFullValue;
   let flip;
 
   function calendarDay(formatter, now) {
@@ -2386,13 +2387,18 @@
   function setFace(value) {
     topNumber.textContent = value;
     bottomNumber.textContent = value;
+    lastFullValue = value;
+  }
+
+  function cancelFlip() {
+    flip?.cancel();
+    flip = null;
+    flap.hidden = true;
   }
 
   function settleCalendar() {
     if (!flip) return;
-    flip.cancel();
-    flip = null;
-    flap.hidden = true;
+    cancelFlip();
     setFace(settledValue);
   }
 
@@ -2404,7 +2410,7 @@
     const animation = flap.animate([
       {transform: `rotateX(${from}deg)`},
       {transform: `rotateX(${to}deg)`}
-    ], {duration, delay, fill: 'both', easing: half === 'top' ? 'ease-in' : 'ease-out'});
+    ], {duration, delay, fill: 'both', easing: from === 0 ? 'ease-in' : 'ease-out'});
     flip = animation;
     try {
       await animation.finished;
@@ -2414,29 +2420,34 @@
     }
   }
 
-  async function flipTo(days) {
-    setFace(openingPage);
-    for (let next = openingPage - 1; next >= days; next--) {
-      const halfDuration = (95 + 240 / (1 + (next - days) ** 2)) / 2;
-      topNumber.textContent = next;
-      // The old upper half drops away, then the new lower half falls into place.
-      if (!await flipHalf('top', next + 1, 0, -90, halfDuration, next === openingPage - 1 ? 220 : 0)) return;
-      if (!await flipHalf('bottom', next, 90, 0, halfDuration)) return;
-      bottomNumber.textContent = next;
+  async function flipBetween(start, target, openingDelay) {
+    const rising = target > start;
+    const step = rising ? 1 : -1;
+    const outgoing = rising ? 'bottom' : 'top';
+    const incoming = rising ? 'top' : 'bottom';
+    const turningEdge = rising ? 90 : -90;
+    const revealedNumber = rising ? bottomNumber : topNumber;
+    setFace(start);
+    for (let current = start; current !== target; current += step) {
+      const next = current + step;
+      const halfDuration = (95 + 240 / (1 + (next - target) ** 2)) / 2;
+      revealedNumber.textContent = next;
+      if (!await flipHalf(outgoing, current, 0, turningEdge, halfDuration, current === start ? openingDelay : 0)) return;
+      if (!await flipHalf(incoming, next, -turningEdge, 0, halfDuration)) return;
+      setFace(next);
     }
-    flap.hidden = true;
-    flip.cancel();
-    flip = null;
+    cancelFlip();
   }
 
-  function renderCountdown(animate = false) {
+  function renderCountdown(transition) {
     const tab = tabs.querySelector('.nav-tab.active');
     const leg = tab?.dataset.leg;
     const panel = document.getElementById(`panel-${leg}`);
     const cards = panel?.querySelectorAll('.day-card[data-date]');
     if (!cards?.length) {
-      settleCalendar();
+      cancelFlip();
       shownState = null;
+      lastFullValue = undefined;
       countdown.hidden = true;
       return;
     }
@@ -2456,21 +2467,30 @@
       : ended ? 'Leg complete' : 'In progress';
     const state = `${leg}:${days}:${label}`;
     if (state === shownState) return;
-    settleCalendar();
+    // During a rapid tab switch, resume from the last complete numeral rather than the interrupted destination.
+    const previous = lastFullValue;
+    cancelFlip();
     shownState = state;
     settledValue = days >= 0 ? days : ended ? '✓' : '–';
-    setFace(settledValue);
     caption.textContent = label;
     const legName = tab.textContent.replace(tab.querySelector('.tab-emoji').textContent, '').trim();
     status.textContent = `${legName}: ${upcoming ? `${days} ${label.toLowerCase()}` : label}`;
     countdown.hidden = false;
-    if (animate && upcoming && days < openingPage && !motion.matches && !document.hidden && flap.animate) flipTo(days);
+
+    const opening = transition === 'opening' && upcoming && days < openingPage;
+    const from = opening ? openingPage : transition === 'tab' ? previous : settledValue;
+    if (Number.isInteger(from) && Number.isInteger(settledValue) && from !== settledValue &&
+        !motion.matches && !document.hidden && flap.animate) {
+      flipBetween(from, settledValue, opening ? 220 : 0);
+    } else {
+      setFace(settledValue);
+    }
   }
 
   // Read the selected tab after the itinerary restores its saved view.
   document.addEventListener('DOMContentLoaded', () => {
-    new MutationObserver(() => renderCountdown(true)).observe(tabs, {subtree:true, attributes:true, attributeFilter:['class']});
-    renderCountdown(true);
+    new MutationObserver(() => renderCountdown('tab')).observe(tabs, {subtree:true, attributes:true, attributeFilter:['class']});
+    renderCountdown('opening');
   }, {once:true});
   motion.addEventListener('change', () => { if (motion.matches) settleCalendar(); });
   document.addEventListener('visibilitychange', () => {
