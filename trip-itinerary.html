@@ -88,19 +88,38 @@
   .meta-pill{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--text2);background:var(--card);border:1px solid var(--border);border-radius:999px;padding:5px 14px;}
   .meta-pill .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);flex-shrink:0;}
 
-  .trip-countdown{display:flex;align-items:center;justify-content:center;gap:12px;margin:1.15rem auto 0;}
+  .trip-countdown{display:flex;flex-direction:column;align-items:center;gap:7px;margin:1.1rem auto 0;text-align:center;}
   .trip-countdown[hidden]{display:none;}
-  .trip-countdown-caption{color:var(--text2);font-size:14px;font-weight:600;}
-  .trip-calendar{position:relative;isolation:isolate;perspective:240px;flex:none;width:clamp(49px,13vw,58px);aspect-ratio:1.06;}
-  .trip-calendar::before{content:"";position:absolute;inset:7px 1px -3px;border:1px solid var(--border2);border-radius:9px;background:var(--bg3);box-shadow:0 5px 12px -6px var(--text2);}
-  .trip-calendar-page{position:absolute;inset:0;display:grid;grid-template-rows:12px 1fr;align-items:center;border:1px solid var(--border2);border-radius:9px;overflow:hidden;background:var(--card);transform-origin:50% 4px;backface-visibility:hidden;}
-  .trip-calendar-page[hidden]{display:none;}
-  .trip-calendar-band{align-self:stretch;background:var(--accent-text);color:var(--card);font:600 7px/12px var(--mono);letter-spacing:.04em;text-align:center;text-transform:uppercase;}
-  .trip-calendar-number{color:var(--text);font:700 clamp(20px,5.6vw,25px)/1 var(--serif);font-variant-numeric:tabular-nums;}
-  .trip-calendar-rings{position:absolute;inset:0;pointer-events:none;}
-  .trip-calendar-rings::before,.trip-calendar-rings::after{content:"";position:absolute;top:-5px;width:5px;height:11px;border:1px solid var(--border2);border-radius:3px;background:var(--card);box-shadow:0 1px 2px #0004;}
-  .trip-calendar-rings::before{left:22%;}
-  .trip-calendar-rings::after{right:22%;}
+  .trip-countdown-caption{color:var(--text2);font-size:14px;font-weight:600;line-height:1.3;}
+  .trip-calendar{
+    position:relative;isolation:isolate;width:clamp(65px,17vw,78px);aspect-ratio:1.06;border:1px solid #151b20;border-radius:16px;
+    background:linear-gradient(158deg,#3c484b,#171f24 62%,#10171b);
+    box-shadow:inset 0 1px 0 #fff4,inset 0 -2px 3px #0008,0 8px 16px -8px #0a111c99;
+  }
+  .trip-calendar-face{position:absolute;inset:7px 7px 8px;perspective:200px;border-radius:9px;box-shadow:0 2px 5px #0009;}
+  .trip-calendar-half{position:absolute;inset-inline:0;height:50%;overflow:hidden;backface-visibility:hidden;}
+  .trip-calendar-half[data-half="top"]{
+    top:0;border-radius:9px 9px 0 0;transform-origin:50% 100%;
+    background:linear-gradient(#fcfcf5,#e8ede6);box-shadow:inset 0 1px 0 #fff;
+  }
+  .trip-calendar-half[data-half="bottom"]{
+    bottom:0;border-radius:0 0 9px 9px;transform-origin:50% 0;
+    background:linear-gradient(#eef1e9,#fefcf4 76%,#e8e9df);
+  }
+  .trip-calendar-flap{z-index:1;}
+  .trip-calendar-number{
+    position:absolute;inset-inline:0;height:200%;display:grid;place-items:center;
+    color:#05664e;font:700 clamp(27px,7.4vw,36px)/1 var(--serif);font-variant-numeric:tabular-nums;
+  }
+  .trip-calendar-half[data-half="top"] .trip-calendar-number{top:0;}
+  .trip-calendar-half[data-half="bottom"] .trip-calendar-number{bottom:0;}
+  .trip-calendar-hinge{position:absolute;z-index:2;inset-inline:5px;top:50%;height:1px;transform:translateY(-50%);background:#172421;}
+  .trip-calendar-hinge::before,.trip-calendar-hinge::after{
+    content:"";position:absolute;top:50%;width:5px;height:8px;transform:translateY(-50%);border:1px solid #131b20;border-radius:2px;
+    background:linear-gradient(#131b20,#84948f 28%,#c9d2ca 49%,#465a57 78%,#152021);
+  }
+  .trip-calendar-hinge::before{left:0;}
+  .trip-calendar-hinge::after{right:0;}
 
   /* HEADER TOOLBAR */
   .header-toolbar{position:absolute;top:1.25rem;right:1.25rem;display:flex;align-items:center;gap:12px;z-index:10;}
@@ -1475,15 +1494,12 @@
   <p class="header-sub">25 days · Party of 4 · A bucket list trip</p>
   <div class="trip-countdown" hidden>
     <span class="trip-calendar" aria-hidden="true">
-      <span class="trip-calendar-page">
-        <span class="trip-calendar-band"></span>
-        <span class="trip-calendar-number"></span>
+      <span class="trip-calendar-face">
+        <span class="trip-calendar-half" data-half="top"><span class="trip-calendar-number"></span></span>
+        <span class="trip-calendar-half" data-half="bottom"><span class="trip-calendar-number"></span></span>
+        <span class="trip-calendar-half trip-calendar-flap" data-half="top" hidden><span class="trip-calendar-number"></span></span>
       </span>
-      <span class="trip-calendar-page" hidden>
-        <span class="trip-calendar-band"></span>
-        <span class="trip-calendar-number"></span>
-      </span>
-      <span class="trip-calendar-rings"></span>
+      <span class="trip-calendar-hinge"></span>
     </span>
     <span class="trip-countdown-caption" aria-hidden="true"></span>
     <span class="sr-only" role="status"></span>
@@ -1622,7 +1638,7 @@
           <div class="total-amount">~R5,022</div>
         </div>
       </div>
-    </div></div><div class="leg-panel" id="panel-miami"><div class="leg-hero" style="background-image:url('assets/nyc-miami-2026/hero-miami.jpg')" onclick="openLightboxFromBg(this,'Miami')"><div class="ghost-title">Miami</div>
+    </div></div><div class="leg-panel" id="panel-miami" data-countdown-start-day="d4"><div class="leg-hero" style="background-image:url('assets/nyc-miami-2026/hero-miami.jpg')" onclick="openLightboxFromBg(this,'Miami')"><div class="ghost-title">Miami</div>
       <div class="leg-hero-text">
         <div class="leg-hero-title">Miami</div>
         <div class="leg-hero-sub"><span class="meta-item"><svg class="meta-ico"><use href="#ico-period"></use></svg>Thursday 24 December – Sunday 3 January</span><span class="meta-item"><svg class="meta-ico"><use href="#ico-hotel"></use></svg>North Miami Beach</span><span class="meta-item"><svg class="meta-ico"><use href="#ico-days"></use></svg>11 Days / 10 Nights</span></div>
@@ -2341,76 +2357,121 @@
 </footer>
 <script>
 (() => {
-  const startDate = document.querySelector('.day-card[data-day-key="d1"]')?.dataset.date;
-  if (!startDate || window.frameElement?.hasAttribute('data-playback-itinerary')) return;
+  if (window.frameElement?.hasAttribute('data-playback-itinerary')) return;
 
-  // Compare calendar dates in the departure city, independent of device timezone or DST.
-  const departure = new Date(`${startDate}T00:00:00Z`);
-  const johannesburgDate = new Intl.DateTimeFormat('en-GB', {
-    timeZone: 'Africa/Johannesburg', year: 'numeric', month: 'numeric', day: 'numeric'
+  // Use the itinerary's calendar dates, independent of the device's time zone.
+  const calendarFormat = timeZone => new Intl.DateTimeFormat('en-GB', {
+    timeZone, year: 'numeric', month: 'numeric', day: 'numeric'
   });
+  const johannesburg = calendarFormat('Africa/Johannesburg');
+  const eastern = calendarFormat('America/New_York');
+  const dayMs = 86400000;
+  const tabs = document.querySelector('.nav-tabs');
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const countdown = document.querySelector('.trip-countdown');
-  const [face, turningPage] = countdown.querySelectorAll('.trip-calendar-page');
-  const number = face.querySelector('.trip-calendar-number');
-  const incomingNumber = turningPage.querySelector('.trip-calendar-number');
+  const [topNumber, bottomNumber, flapNumber] = countdown.querySelectorAll('.trip-calendar-number');
+  const flap = countdown.querySelector('.trip-calendar-flap');
   const caption = countdown.querySelector('.trip-countdown-caption');
   const status = countdown.querySelector('[role="status"]');
-  let shownDays;
+  const openingPage = 30;
+  let shownState;
+  let settledValue;
   let flip;
+
+  function calendarDay(formatter, now) {
+    const parts = Object.fromEntries(formatter.formatToParts(now).map(part => [part.type, part.value]));
+    return Date.UTC(Number(parts.year), Number(parts.month) - 1, Number(parts.day));
+  }
+
+  function setFace(value) {
+    topNumber.textContent = value;
+    bottomNumber.textContent = value;
+  }
 
   function settleCalendar() {
     if (!flip) return;
     flip.cancel();
     flip = null;
-    turningPage.hidden = true;
-    number.textContent = shownDays;
+    flap.hidden = true;
+    setFace(settledValue);
+  }
+
+  async function flipHalf(half, value, from, to, duration, delay = 0) {
+    flip?.cancel();
+    flap.dataset.half = half;
+    flapNumber.textContent = value;
+    flap.hidden = false;
+    const animation = flap.animate([
+      {transform: `rotateX(${from}deg)`},
+      {transform: `rotateX(${to}deg)`}
+    ], {duration, delay, fill: 'both', easing: half === 'top' ? 'ease-in' : 'ease-out'});
+    flip = animation;
+    try {
+      await animation.finished;
+      return flip === animation;
+    } catch {
+      return false;
+    }
   }
 
   async function flipTo(days) {
-    number.textContent = days + 2;
-    for (const next of [days + 1, days]) {
-      incomingNumber.textContent = next;
-      turningPage.hidden = false;
-      flip = turningPage.animate([
-        {transform: 'rotateX(-100deg)'},
-        {transform: 'rotateX(0deg)'}
-      ], {
-        delay: next === days ? 65 : 170,
-        duration: 350,
-        easing: 'cubic-bezier(.32,.08,.25,1)',
-        fill: 'backwards'
-      });
-      try {
-        await flip.finished;
-      } catch {
-        return;
-      }
-      number.textContent = next;
+    setFace(openingPage);
+    for (let next = openingPage - 1; next >= days; next--) {
+      const halfDuration = (95 + 240 / (1 + (next - days) ** 2)) / 2;
+      topNumber.textContent = next;
+      // The old upper half drops away, then the new lower half falls into place.
+      if (!await flipHalf('top', next + 1, 0, -90, halfDuration, next === openingPage - 1 ? 220 : 0)) return;
+      if (!await flipHalf('bottom', next, 90, 0, halfDuration)) return;
+      bottomNumber.textContent = next;
     }
-    turningPage.hidden = true;
+    flap.hidden = true;
+    flip.cancel();
     flip = null;
   }
 
   function renderCountdown(animate = false) {
-    const parts = Object.fromEntries(johannesburgDate.formatToParts(new Date()).map(part => [part.type, part.value]));
-    const today = Date.UTC(Number(parts.year), Number(parts.month) - 1, Number(parts.day));
-    const days = (departure.getTime() - today) / 86400000;
-    if (days === shownDays) return;
-
-    settleCalendar();
-    shownDays = days;
+    const tab = tabs.querySelector('.nav-tab.active');
+    const leg = tab?.dataset.leg;
+    const panel = document.getElementById(`panel-${leg}`);
+    const cards = panel?.querySelectorAll('.day-card[data-date]');
+    if (!cards?.length) {
+      settleCalendar();
+      shownState = null;
+      countdown.hidden = true;
+      return;
+    }
+    // Miami begins on the arrival evening filed under New York's transfer day.
+    const arrivalDay = panel.dataset.countdownStartDay;
+    const start = arrivalDay ? document.querySelector(`.day-card[data-day-key="${arrivalDay}"]`) : cards[0];
+    const end = cards[cards.length - 1];
+    const firstLeg = leg === 'nyc1';
+    const now = new Date();
+    const easternToday = calendarDay(eastern, now);
+    const startToday = firstLeg ? calendarDay(johannesburg, now) : easternToday;
+    const days = (Date.parse(start.dataset.date) - startToday) / dayMs;
+    const ended = easternToday > Date.parse(end.dataset.date);
     const upcoming = days > 0;
-    const label = upcoming ? (days === 1 ? 'Day to go' : 'Days to go') : (days === 0 ? 'Departure day' : 'Trip started');
-    number.textContent = upcoming ? days : departure.getUTCDate();
-    face.querySelector('.trip-calendar-band').textContent = upcoming ? '' : departure.toLocaleDateString('en-GB', {timeZone: 'UTC', month: 'short'});
+    const label = upcoming ? (days === 1 ? 'Day to go' : 'Days to go')
+      : days === 0 ? (firstLeg ? 'Departure day' : 'Starts today')
+      : ended ? 'Leg complete' : 'In progress';
+    const state = `${leg}:${days}:${label}`;
+    if (state === shownState) return;
+    settleCalendar();
+    shownState = state;
+    settledValue = days >= 0 ? days : ended ? '✓' : '–';
+    setFace(settledValue);
     caption.textContent = label;
-    status.textContent = upcoming ? `${days} ${label.toLowerCase()}` : label;
+    const legName = tab.textContent.replace(tab.querySelector('.tab-emoji').textContent, '').trim();
+    status.textContent = `${legName}: ${upcoming ? `${days} ${label.toLowerCase()}` : label}`;
     countdown.hidden = false;
-    if (animate && upcoming && !motion.matches && !document.hidden && turningPage.animate) flipTo(days);
+    if (animate && upcoming && days < openingPage && !motion.matches && !document.hidden && flap.animate) flipTo(days);
   }
 
-  renderCountdown(true);
+  // Read the selected tab after the itinerary restores its saved view.
+  document.addEventListener('DOMContentLoaded', () => {
+    new MutationObserver(() => renderCountdown(true)).observe(tabs, {subtree:true, attributes:true, attributeFilter:['class']});
+    renderCountdown(true);
+  }, {once:true});
   motion.addEventListener('change', () => { if (motion.matches) settleCalendar(); });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) settleCalendar();
