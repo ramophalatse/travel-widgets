@@ -2420,17 +2420,26 @@
     }
   }
 
-  async function flipBetween(start, target, openingDelay) {
+  async function flipBetween(start, target, opening) {
     const rising = target > start;
     const step = rising ? 1 : -1;
     const outgoing = rising ? 'bottom' : 'top';
     const incoming = rising ? 'top' : 'bottom';
     const turningEdge = rising ? 90 : -90;
     const revealedNumber = rising ? bottomNumber : topNumber;
+    const fastStart = target > 15;
+    const steps = Math.abs(target - start);
+    const finalDuration = Math.min(420, 140 + steps * 22);
+    const openingDelay = opening ? (fastStart ? 55 : 220) : 0;
     setFace(start);
     for (let current = start; current !== target; current += step) {
       const next = current + step;
-      const halfDuration = (95 + 240 / (1 + (next - target) ** 2)) / 2;
+      const progress = Math.abs(next - start) / steps;
+      // Keep the early flips quick and spread the slowdown across the remaining pages.
+      const duration = fastStart
+        ? 38 + (finalDuration - 38) * progress ** 5
+        : 95 + 240 / (1 + (next - target) ** 2);
+      const halfDuration = duration / 2;
       revealedNumber.textContent = next;
       if (!await flipHalf(outgoing, current, 0, turningEdge, halfDuration, current === start ? openingDelay : 0)) return;
       if (!await flipHalf(incoming, next, -turningEdge, 0, halfDuration)) return;
@@ -2481,7 +2490,7 @@
     const from = opening ? openingPage : transition === 'tab' ? previous : settledValue;
     if (Number.isInteger(from) && Number.isInteger(settledValue) && from !== settledValue &&
         !motion.matches && !document.hidden && flap.animate) {
-      flipBetween(from, settledValue, opening ? 220 : 0);
+      flipBetween(from, settledValue, opening);
     } else {
       setFace(settledValue);
     }
