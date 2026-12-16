@@ -88,6 +88,20 @@
   .meta-pill{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--text2);background:var(--card);border:1px solid var(--border);border-radius:999px;padding:5px 14px;}
   .meta-pill .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);flex-shrink:0;}
 
+  .trip-countdown{display:flex;align-items:center;justify-content:center;gap:12px;margin:1.15rem auto 0;}
+  .trip-countdown[hidden]{display:none;}
+  .trip-countdown-caption{color:var(--text2);font-size:14px;font-weight:600;}
+  .trip-calendar{position:relative;isolation:isolate;perspective:240px;flex:none;width:clamp(49px,13vw,58px);aspect-ratio:1.06;}
+  .trip-calendar::before{content:"";position:absolute;inset:7px 1px -3px;border:1px solid var(--border2);border-radius:9px;background:var(--bg3);box-shadow:0 5px 12px -6px var(--text2);}
+  .trip-calendar-page{position:absolute;inset:0;display:grid;grid-template-rows:12px 1fr;align-items:center;border:1px solid var(--border2);border-radius:9px;overflow:hidden;background:var(--card);transform-origin:50% 4px;backface-visibility:hidden;}
+  .trip-calendar-page[hidden]{display:none;}
+  .trip-calendar-band{align-self:stretch;background:var(--accent-text);color:var(--card);font:600 7px/12px var(--mono);letter-spacing:.04em;text-align:center;text-transform:uppercase;}
+  .trip-calendar-number{color:var(--text);font:700 clamp(20px,5.6vw,25px)/1 var(--serif);font-variant-numeric:tabular-nums;}
+  .trip-calendar-rings{position:absolute;inset:0;pointer-events:none;}
+  .trip-calendar-rings::before,.trip-calendar-rings::after{content:"";position:absolute;top:-5px;width:5px;height:11px;border:1px solid var(--border2);border-radius:3px;background:var(--card);box-shadow:0 1px 2px #0004;}
+  .trip-calendar-rings::before{left:22%;}
+  .trip-calendar-rings::after{right:22%;}
+
   /* HEADER TOOLBAR */
   .header-toolbar{position:absolute;top:1.25rem;right:1.25rem;display:flex;align-items:center;gap:12px;z-index:10;}
 
@@ -1459,6 +1473,21 @@
   <div class="header-eyebrow">Family Travel · December 2026 – January 2027</div>
   <h1 class="header-title">New York · Miami · <em>Caribbean</em></h1>
   <p class="header-sub">25 days · Party of 4 · A bucket list trip</p>
+  <div class="trip-countdown" hidden>
+    <span class="trip-calendar" aria-hidden="true">
+      <span class="trip-calendar-page">
+        <span class="trip-calendar-band"></span>
+        <span class="trip-calendar-number"></span>
+      </span>
+      <span class="trip-calendar-page" hidden>
+        <span class="trip-calendar-band"></span>
+        <span class="trip-calendar-number"></span>
+      </span>
+      <span class="trip-calendar-rings"></span>
+    </span>
+    <span class="trip-countdown-caption" aria-hidden="true"></span>
+    <span class="sr-only" role="status"></span>
+  </div>
   <div class="header-meta">
     <div class="meta-pill"><span class="dot"></span>Dec 21, 2026 – Jan 15, 2027</div>
     <div class="meta-pill"><span class="dot"></span>Etihad via Abu Dhabi</div>
@@ -2310,6 +2339,91 @@
   <div class="footer-sun-source">Sunrise/sunset averages: <a href="https://sunrise-sunset.org/" target="_blank" rel="noopener">sunrise-sunset.org</a> · local time</div>
   <div class="footer-weather-source">Daily forecasts from <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> · Precip. shows the highest hourly chance of rain or snow</div>
 </footer>
+<script>
+(() => {
+  const startDate = document.querySelector('.day-card[data-day-key="d1"]')?.dataset.date;
+  if (!startDate || window.frameElement?.hasAttribute('data-playback-itinerary')) return;
+
+  // Compare calendar dates in the departure city, independent of device timezone or DST.
+  const departure = new Date(`${startDate}T00:00:00Z`);
+  const johannesburgDate = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Africa/Johannesburg', year: 'numeric', month: 'numeric', day: 'numeric'
+  });
+  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const countdown = document.querySelector('.trip-countdown');
+  const [face, turningPage] = countdown.querySelectorAll('.trip-calendar-page');
+  const number = face.querySelector('.trip-calendar-number');
+  const incomingNumber = turningPage.querySelector('.trip-calendar-number');
+  const caption = countdown.querySelector('.trip-countdown-caption');
+  const status = countdown.querySelector('[role="status"]');
+  let shownDays;
+  let flip;
+
+  function settleCalendar() {
+    if (!flip) return;
+    flip.cancel();
+    flip = null;
+    turningPage.hidden = true;
+    number.textContent = shownDays;
+  }
+
+  async function flipTo(days) {
+    number.textContent = days + 2;
+    for (const next of [days + 1, days]) {
+      incomingNumber.textContent = next;
+      turningPage.hidden = false;
+      flip = turningPage.animate([
+        {transform: 'rotateX(-100deg)'},
+        {transform: 'rotateX(0deg)'}
+      ], {
+        delay: next === days ? 65 : 170,
+        duration: 350,
+        easing: 'cubic-bezier(.32,.08,.25,1)',
+        fill: 'backwards'
+      });
+      try {
+        await flip.finished;
+      } catch {
+        return;
+      }
+      number.textContent = next;
+    }
+    turningPage.hidden = true;
+    flip = null;
+  }
+
+  function renderCountdown(animate = false) {
+    const parts = Object.fromEntries(johannesburgDate.formatToParts(new Date()).map(part => [part.type, part.value]));
+    const today = Date.UTC(Number(parts.year), Number(parts.month) - 1, Number(parts.day));
+    const days = (departure.getTime() - today) / 86400000;
+    if (days === shownDays) return;
+
+    settleCalendar();
+    shownDays = days;
+    const upcoming = days > 0;
+    const label = upcoming ? (days === 1 ? 'Day to go' : 'Days to go') : (days === 0 ? 'Departure day' : 'Trip started');
+    number.textContent = upcoming ? days : departure.getUTCDate();
+    face.querySelector('.trip-calendar-band').textContent = upcoming ? '' : departure.toLocaleDateString('en-GB', {timeZone: 'UTC', month: 'short'});
+    caption.textContent = label;
+    status.textContent = upcoming ? `${days} ${label.toLowerCase()}` : label;
+    countdown.hidden = false;
+    if (animate && upcoming && !motion.matches && !document.hidden && turningPage.animate) flipTo(days);
+  }
+
+  renderCountdown(true);
+  motion.addEventListener('change', () => { if (motion.matches) settleCalendar(); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) settleCalendar();
+    else renderCountdown();
+  });
+  window.addEventListener('pageshow', () => renderCountdown());
+  // Start on a minute boundary so an open itinerary updates at midnight.
+  setTimeout(() => {
+    renderCountdown();
+    setInterval(renderCountdown, 60000);
+  }, 60000 - Date.now() % 60000);
+})();
+</script>
 <script>
 /* <loop-loader>: busy indicator. A fixed-length cord ties a loop that slides
    along it, easing to a near-pause on the centred loop. Defaults are the
