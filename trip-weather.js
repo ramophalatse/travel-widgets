@@ -1,5 +1,6 @@
 (function () {
   const locations = {
+    pretoria: { name: 'Pretoria', lat: -25.74486, lon: 28.18783, zone: 'Africa/Johannesburg' },
     soho: { name: 'New York', lat: 40.7244, lon: -74.0084 },
     northMiami: { name: 'North Miami Beach', lat: 25.9331, lon: -80.1625 },
     miami: { name: 'Miami', lat: 25.7778, lon: -80.1903 },
@@ -10,6 +11,7 @@
     midtown: { name: 'New York', lat: 40.7591, lon: -73.9887 }
   };
   const dayLocations = {
+    d1: ['pretoria'],
     d2: ['soho'], d3: ['soho'], d4: ['soho', 'northMiami'],
     d5: ['miami'], d26: ['northMiami'], d7: ['miami'], d6: ['everglades', 'miami'],
     d8: ['keys'], d9: ['miami'], d10: ['miami'], d11: ['northMiami'], d12: ['miami'],
