@@ -19,7 +19,7 @@
    never change and are media like any other. The page sends the list it uses
    (SAVE_URLS) and they are kept in MEDIA alongside the manifest's files. */
 
-const SHELL = 'ti-shell-v15';
+const SHELL = 'ti-shell-v16';
 const MEDIA = 'ti-media-v12';
 const SCOPE = new URL(self.registration.scope);
 
@@ -62,8 +62,7 @@ const BETWEEN_FILES_MS = 120;
 self.addEventListener('install', event => {
   // The shell is small and every entry matters, so a single failure should not
   // leave a half-built cache claiming to be complete: addAll is all-or-nothing.
-  const requests = SHELL_URLS.map(url => new Request(url, { cache: 'reload' }));
-  event.waitUntil(caches.open(SHELL).then(c => c.addAll(requests)));
+  event.waitUntil(caches.open(SHELL).then(c => c.addAll(SHELL_URLS)));
 });
 
 self.addEventListener('activate', event => {
@@ -232,20 +231,21 @@ self.addEventListener('fetch', event => {
    yesterday's copy, with the cache as the offline floor. */
 async function navigateFirst(req) {
   try {
-    // Keep the PWA's offline copy authoritative over stale HTTP cache entries.
-    const res = await fetch(req, { cache: 'no-store' });
+    const res = await fetch(req);
     if (res && res.ok) (await caches.open(SHELL)).put(req, res.clone());
     return res;
   } catch (e) {
-    // Searched across both caches: pages arrive in SHELL when precached on
-    // install and in MEDIA when pulled in by the manifest, and a lookup in
-    // only one of them silently misses half the widgets.
+    // Prefer SHELL: MEDIA can still hold an older copy from the manifest.
+    // Pages saved only by the manifest remain available from MEDIA.
     //
     // No cross-page fallback. An earlier version answered any miss with the
     // trip itinerary, so asking for the Cape Town page offline returned New
     // York under the Cape Town URL. Handing back the wrong trip is worse than
     // admitting the page was never saved.
-    const hit = (await caches.match(req)) || (await caches.match(req.url, { ignoreSearch: true }));
+    const hit = (await caches.match(req, { cacheName: SHELL }))
+      || (await caches.match(req.url, { cacheName: SHELL, ignoreSearch: true }))
+      || (await caches.match(req, { cacheName: MEDIA }))
+      || (await caches.match(req.url, { cacheName: MEDIA, ignoreSearch: true }));
     if (hit) return hit;
     return new Response(
       '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
