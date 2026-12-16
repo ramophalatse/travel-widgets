@@ -19,7 +19,7 @@
    never change and are media like any other. The page sends the list it uses
    (SAVE_URLS) and they are kept in MEDIA alongside the manifest's files. */
 
-const SHELL = 'ti-shell-v22';
+const SHELL = 'ti-shell-v23';
 const MEDIA = 'ti-media-v12';
 const SCOPE = new URL(self.registration.scope);
 
