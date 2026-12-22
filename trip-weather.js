@@ -11,6 +11,8 @@
     puertoPlata: { name: 'Taino Bay · Puerto Plata', zone: 'America/Santo_Domingo' },
     bahamasSouth: { name: 'At sea · Miami to Puerto Plata (route estimate)', zone: 'America/Nassau' },
     bahamasNorth: { name: 'At sea · Tortola to Great Stirrup Cay (route estimate)', zone: 'America/Nassau' },
+    tortola: { name: 'Road Town · Tortola', lat: 18.4231, lon: -64.6141, zone: 'America/Tortola' },
+    greatStirrup: { name: 'Great Stirrup Cay', lat: 25.825, lon: -77.916, zone: 'America/Nassau' },
     midtown: { name: 'New York', lat: 40.7591, lon: -73.9887 }
   };
   const dayLocations = {
@@ -18,7 +20,7 @@
     d2: ['soho'], d3: ['soho'], d4: ['soho', 'northMiami'],
     d5: ['miami'], d26: ['northMiami'], d7: ['miami'], d6: ['everglades', 'miami'],
     d8: ['keys'], d9: ['miami'], d10: ['miami'], d11: ['northMiami'], d12: ['miami'],
-    d13: ['portMiami'], d14: ['portMiami'], d15: ['bahamasSouth'], d16: ['puertoPlata'], d17: ['stThomas'], d19: ['bahamasNorth'],
+    d13: ['portMiami'], d14: ['portMiami'], d15: ['bahamasSouth'], d16: ['puertoPlata'], d17: ['stThomas'], d18: ['tortola'], d19: ['bahamasNorth'], d20: ['greatStirrup'],
     d21: ['portMiami', 'midtown'], d22: ['midtown'], d23: ['midtown'],
     d24: ['midtown'], d25: ['midtown']
   };
