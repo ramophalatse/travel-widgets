@@ -6541,7 +6541,7 @@ customElements.define('loop-loader', LoopLoader);
     // OSM foot routing between the landmarks is about 1.94 km; round the
     // route to ~2 km / ~30 min, allowing for the Prince St detour and crossings.
     // The 60–90 min activity slot includes sightseeing stops, not extra distance.
-    if (walk && !walk.querySelector('.walk-trip-meta')) {
+    if (walk && name?.textContent.includes('self-guided walk') && !walk.querySelector('.walk-trip-meta')) {
       const meta = document.createElement('div');
       meta.className = 'walk-trip-meta';
       meta.setAttribute('aria-label', 'Self-guided route: about 2 kilometres, roughly 30 minutes of walking; allow 60 to 90 minutes with stops');
@@ -6550,6 +6550,7 @@ customElements.define('loop-loader', LoopLoader);
     }
     // A tour-operator rating would describe a service we are no longer taking.
     walk?.querySelector('[data-ta="tours-by-foot"]')?.remove();
+    if (walk && !name?.textContent.includes('self-guided walk')) walk.querySelector('.walk-trip-meta')?.remove();
     const onwards = find('Walk to Union Square');
     const onwardsName = onwards?.querySelector('.act-name');
     // Subway rather than a 25–30 min walk, to save energy after the walk.
@@ -6637,9 +6638,17 @@ customElements.define('loop-loader', LoopLoader);
     field('d2', 'Birthday dinner', '.time-col', '6:00pm', '5:00pm');
     field('d2', 'Birthday dinner', '.act-note', 'where we’ll settle for a proper sit-down.', 'where we’ll settle for an early sit-down. Leave by 6:00pm: allow about an hour for the walk to Grand St, the uptown B/D to 47–50 Sts–Rockefeller Center and the walk to Radio City. If the restaurant queue is long, eat casually nearby.');
     field('d2', 'Christmas Spectacular', '.act-note', 'allow time for security and the walk in from dinner.', 'aim to arrive at 7:00pm, one hour before curtain, for security. Tickets are purchased; keep the booking confirmation ready.');
-    note('d2', 'Arrival-day timing is tight: start or shorten the self-guided walk to suit our arrival and energy, leaving time for the afternoon rest. Radio City recommends arriving one hour early. Subway travel to the show and back is now included below.');
-    addSpend('d2', 'Subway · Radio City and return · four people', '~R437');
-    addSpend('d2', 'Subway · Nolita → Union Square · four people', '~R218');
+    const bridgeDay = row('d2', 'Free Tours by Foot')?.querySelector('.act-name')?.textContent.includes('Brooklyn Bridge walk');
+    const allSubway = birthdayTable && spendRows(birthdayTable).some(r => r.querySelector('.spend-label')?.textContent.startsWith('Subway · 5 legs'));
+    if (bridgeDay) {
+      day('d2')?.querySelector('[data-qa-note]')?.remove();
+    } else {
+      note('d2', 'Arrival-day timing is tight: start or shorten the self-guided walk to suit our arrival and energy, leaving time for the afternoon rest. Allow time for security at Radio City.');
+    }
+    if (!allSubway) {
+      addSpend('d2', 'Subway · Radio City and return · four people', '~R437');
+      addSpend('d2', 'Subway · Nolita → Union Square · four people', '~R218');
+    }
 
     replace(day('d3'), 'the 7 runs one stop to 5 Av–Bryant Park', 'the 7 runs two stops, via Times Sq, to 5 Av–Bryant Park');
 
