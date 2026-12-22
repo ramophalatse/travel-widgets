@@ -109,10 +109,15 @@
     const place = extraCruise[location];
     const dateParams = { start_date: date, end_date: date, timezone: place.zone };
     const field = (number, format, note) => Number.isFinite(number) ? [[format(number), note]] : [];
+    const conditionField = (codes, note) => {
+      const code = maxOf(codes.filter(code => Object.hasOwn(conditions, code)));
+      const condition = conditions[code];
+      return condition ? [[condition[0], note, condition[1]]] : [];
+    };
     if (place.ashore) {
       const result = await getCruiseForecast('https://api.open-meteo.com', '/v1/forecast', {
         ...dateParams, latitude: place.lat, longitude: place.lon,
-        hourly: 'temperature_2m,precipitation_probability,wind_gusts_10m'
+        hourly: 'weather_code,temperature_2m,precipitation_probability,wind_gusts_10m'
       }, signal);
       const hours = result.hourly;
       const indexes = (hours?.time || []).flatMap((t, i) => {
@@ -122,6 +127,7 @@
       const values = key => indexes.map(i => hours?.[key]?.[i]);
       const low = minOf(values('temperature_2m')), high = maxOf(values('temperature_2m'));
       const fields = [
+        ...conditionField(values('weather_code'), 'Forecast conditions during port hours'),
         ...field(high, n => Math.round(low) + '–' + Math.round(n) + '°C', 'Temperature range during time in port'),
         ...field(maxOf(values('precipitation_probability')), n => n + '% rain', 'Highest hourly rain chance during time in port'),
         ...field(maxOf(values('wind_gusts_10m')), n => 'Gusts ' + Math.round(n) + ' km/h', 'Strongest hourly gust during time in port')
@@ -137,7 +143,7 @@
     };
     const get = (host, path, daily) => getCruiseForecast(host, path, { ...params, daily }, signal);
     const results = await Promise.allSettled([
-      get('https://api.open-meteo.com', '/v1/forecast', 'temperature_2m_min,temperature_2m_max,precipitation_probability_max,wind_gusts_10m_max'),
+      get('https://api.open-meteo.com', '/v1/forecast', 'weather_code,temperature_2m_min,temperature_2m_max,precipitation_probability_max,wind_gusts_10m_max'),
       get('https://marine-api.open-meteo.com', '/v1/marine', 'wave_height_max,swell_wave_period_max')
     ]);
     const sample = (result, key) => {
@@ -151,6 +157,7 @@
     const low = minOf(sample(air, 'temperature_2m_min')), high = maxOf(sample(air, 'temperature_2m_max'));
     const waves = maxOf(sample(marine, 'wave_height_max')), swell = maxOf(sample(marine, 'swell_wave_period_max'));
     const fields = [
+      ...conditionField(sample(air, 'weather_code'), 'Forecast conditions across the offshore points'),
       ...field(high, n => Math.round(low) + '–' + Math.round(n) + '°C', 'Daily range across the offshore forecast points'),
       ...field(maxOf(sample(air, 'precipitation_probability_max')), n => n + '% rain', 'Highest hourly rain chance across the offshore points'),
       ...field(maxOf(sample(air, 'wind_gusts_10m_max')), n => 'Gusts ' + Math.round(n) + ' km/h', 'Peak gust forecast across the offshore points'),
