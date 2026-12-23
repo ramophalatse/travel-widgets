@@ -356,8 +356,9 @@
   }
 
   /* CARD BODY */
-  .day-card-body{overflow:hidden;max-height:0;transition:max-height 0.35s ease;}
-  .day-card.open .day-card-body{max-height:4000px;}
+  /* Stacked photos and wrapped notes can make a day arbitrarily tall. */
+  .day-card-body{overflow:hidden;height:0;interpolate-size:allow-keywords;transition:height 0.35s ease;}
+  .day-card.open .day-card-body{height:auto;}
   .activities{padding:0 1.25rem 1rem;border-top:1px solid var(--border);}
 
   /* ACTIVITY ROWS */
@@ -902,12 +903,6 @@
   :root[data-edit="on"] .act-note-remove,:root[data-edit="on"] .act-note-add{display:inline-block;}
   :root[data-edit="on"] .act-subtext-remove,:root[data-edit="on"] .act-subtext-add{display:inline-block;}
   :root[data-edit="on"] .activity-row-delete{display:flex;}
-  /* Edit mode adds a second image drop zone to each stop. The longest day can
-     therefore exceed the normal expanded-body transition cap. Leave ample
-     room for the added controls so the page itself remains scrollable. */
-  :root[data-edit="on"] .day-card.open .day-card-body{max-height:100000px;}
-  /* Toggling edit mode snaps open cards to their new max-height; the 0.35s
-     ease would otherwise move the page after toggleEditMode() has pinned it. */
   :root.edit-toggling .day-card-body{transition:none;}
   :root[data-edit="on"] [data-note-edit]{border-radius:4px;cursor:text;transition:background 0.15s;}
   :root[data-edit="on"] [data-note-edit]:hover{background:var(--accent-bg);}
