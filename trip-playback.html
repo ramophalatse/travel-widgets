@@ -457,6 +457,18 @@ body.loading #controls,body.loading #stories{display:none;}
   .rc-cell{transition:clip-path .01s;}
   .rc-next{transform:none;}
 }
+/* Keep transport, playback settings and utility actions together as the bar wraps. */
+#controls .cb[hidden]{display:none;}
+@media (max-width:1100px){
+  .cb-row,.cb-group{flex-wrap:wrap;justify-content:center;gap:4px;}
+  .cb-group{max-width:100%;}
+}
+@media (max-width:600px){
+  #controls{left:3vw;right:3vw;bottom:max(var(--sy),env(safe-area-inset-bottom));}
+  .cb-group{width:100%;justify-content:space-evenly;gap:2px;}
+  .cb{height:40px;min-width:clamp(34px,10vw,44px);}
+  .seg-toggle button{height:32px;padding:0 10px;}
+}
 @media (max-aspect-ratio: 1/1){
   .day-grid{grid-template-columns:1fr;grid-template-rows:auto auto;align-content:center;gap:calc(var(--u)*2);}
   .day-right{height:auto;}
@@ -501,6 +513,8 @@ body.loading #controls,body.loading #stories{display:none;}
         <button data-act="mode-highlights" id="m-hl" title="Highlights only (H)">Highlights</button>
       </div>
       <button class="cb with-label" data-act="speed" id="btn-speed" title="Speed">Normal 1x</button>
+    </div>
+    <div class="cb-group">
       <button class="cb with-label" data-act="costs" id="btn-costs" title="Show costs (C)" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-1-1.6-1.6-3-1.6-1.7 0-3 .9-3 2.1 0 3 6 1.5 6 4.3 0 1.2-1.3 2.1-3 2.1-1.4 0-2.6-.6-3.1-1.7M12 6.5v1.4M12 16.4v1.1"/></svg>Costs</button>
       <button class="cb with-label" data-act="music" id="btn-music" title="Music (M)" aria-pressed="true" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>Music</button>
       <button class="cb" data-act="overview" title="Overview (O)" aria-label="Overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg></button>
@@ -2186,6 +2200,7 @@ $('#controls').addEventListener('pointerenter', () => { overControls = true; pok
 $('#controls').addEventListener('pointerleave', () => { overControls = false; poke(); });
 addEventListener('pointermove', e => { if (e.pointerType === 'mouse') poke(); }, { passive: true });
 addEventListener('resize', () => setSpace());
+if ('ResizeObserver' in window) new ResizeObserver(setSpace).observe($('#controls'));
 
 /* Fullscreen and wake lock */
 function enterFS() { const d = document.documentElement; if (!document.fullscreenElement && d.requestFullscreen) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => {}); }
