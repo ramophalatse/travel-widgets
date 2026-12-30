@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Hanken+Grotesk:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="trip-weather.css">
-<link rel="stylesheet" href="trip-spend.css">
+<link rel="stylesheet" href="trip-spend.css?v=31">
 <style>
   :root {
     --bg:#f7f6f1;--bg2:#edebe5;--bg3:#f1efeb;--card:#ffffff;
@@ -980,6 +980,8 @@
      the silhouette); a single transparent surface on top owns every
      pointer and decides tap vs scrub vs collapse from raw coordinates. */
   #edge-drawer{display:none;}
+  /* Hybrid iPad/external-display setups may report a fine or coarse primary pointer. */
+  @media (any-pointer:fine){#edge-drawer{display:block}.edge-surface{cursor:pointer;}}
   @media (pointer:coarse){
     #edge-drawer{display:block;}
     .header-toolbar,.nav-toolbar{display:none;}
@@ -1473,9 +1475,9 @@
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
     <span class="chip-label">Edit mode</span>
   </button>
-  <button class="chip-btn" id="refresh-app-btn" onclick="forceRefreshApp()" aria-label="Refresh the app" title="Refresh">
+  <button class="chip-btn" id="refresh-app-btn" onclick="forceRefreshApp()" aria-label="Update the app" title="Update app (⌘/Ctrl + Shift + R)">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 4 22 10 16 10"/><path d="M19.4 14.6A8 8 0 1 1 17.6 6.3L22 10"/></svg>
-    <span class="chip-label">Refresh</span>
+    <span class="chip-label">Update app</span>
   </button>
   <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle dark mode">
     <span class="toggle-icon">
@@ -3462,7 +3464,7 @@ customElements.define('loop-loader', LoopLoader);
     // file:// has no service worker, and registering from a local copy would
     // fail noisily every load for no gain.
     if (location.protocol === 'file:') return;
-    swReady = navigator.serviceWorker.register('sw.js').catch(e => {
+    swReady = navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(e => {
       console.warn('[offline] service worker did not register', e);
       return null;
     });
@@ -3512,70 +3514,64 @@ customElements.define('loop-loader', LoopLoader);
   }
 
   /* ── FORCE REFRESH ──────────────────────────────────────────────────────
-     Added to the home screen on iPadOS the page runs in a standalone window:
-     no address bar, no reload button, and no pull-to-refresh. Left alone it
-     can sit on the copy the worker has cached with no way to ask for the
-     current one. This is that way.
-
-     Order matters. Queued edits go up first, so the fresh page reads them back
-     from Supabase rather than replaying its own outbox. The cached copy of
-     this page is then dropped so the reload cannot be answered from it — but
-     it is kept in hand and put back if the network turns out not to have a
-     copy to replace it with, since an empty cache plus a failed fetch is how
-     the reload would land on the worker's "not saved for offline" page. */
+     Keep the working offline copy intact while requesting the newest HTML.
+     Update the worker before reloading; versioned spend assets avoid stale
+     cache hits even when the older worker still controls the first reload. */
   let refreshingApp = false;
   async function forceRefreshApp() {
     if (refreshingApp) return;
-    // Refreshing offline can only ever end worse than doing nothing: the page
-    // on screen is the newest one reachable.
     if (isOffline()) return showSaveStatus('Offline. Nothing new to fetch.', 'error');
     refreshingApp = true;
-    document.querySelectorAll('#refresh-app-btn').forEach(b => b.classList.add('is-busy'));
-    showSaveStatus('Refreshing', 'busy');
-
+    const controls = document.querySelectorAll('#refresh-app-btn');
+    controls.forEach(b => b.classList.add('is-busy'));
+    showSaveStatus('Checking for app updates', 'busy');
     try { await flushOutbox(false); } catch (e) { console.warn('[refresh] outbox did not flush', e); }
-
-    const restore = [];
     try {
-      if (window.caches) {
-        for (const name of await caches.keys()) {
-          const cache = await caches.open(name);
-          const hit = await cache.match(location.href, { ignoreSearch: true });
-          if (!hit) continue;
-          restore.push([name, hit]);
-          await cache.delete(location.href, { ignoreSearch: true });
-        }
-      }
-      // Straight through the worker, which now misses and refills the shell
-      // cache from the network on its way past.
       const fresh = await fetch(location.href, { cache: 'reload' });
-      if (!fresh || !fresh.ok) throw new Error('HTTP ' + (fresh && fresh.status));
-    } catch (e) {
-      console.warn('[refresh] could not fetch a fresh page, keeping the cached one', e);
-      for (const [name, res] of restore) {
-        try { (await caches.open(name)).put(location.href, res); } catch (e2) {}
-      }
-    }
-
-    try {
+      if (!fresh.ok) throw new Error('HTTP ' + fresh.status);
       const reg = swReady ? await swReady : null;
       if (reg) {
-        await reg.update();
-        // A worker that installed just now would otherwise wait for every tab
-        // to close, which for a home-screen app means the next cold start.
-        if (reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+        try {
+          await reg.update();
+          const worker = reg.installing;
+          if (worker && !['installed','activated','redundant'].includes(worker.state)) {
+            await new Promise(resolve => {
+              const check = () => { if (['installed','activated','redundant'].includes(worker.state)) finish(); };
+              const timer = setTimeout(finish, 12000);
+              function finish() { clearTimeout(timer); worker.removeEventListener('statechange', check); resolve(); }
+              worker.addEventListener('statechange', check);
+              check();
+            });
+          }
+          if (reg.waiting) {
+            const next = reg.waiting;
+            await new Promise(resolve => {
+              const timer = setTimeout(finish, 8000);
+              function finish() { clearTimeout(timer); navigator.serviceWorker.removeEventListener('controllerchange', finish); resolve(); }
+              navigator.serviceWorker.addEventListener('controllerchange', finish);
+              next.postMessage({ type: 'SKIP_WAITING' });
+            });
+          }
+        } catch (e) { console.warn('[refresh] service worker update delayed', e); }
       }
+      if (offlineState.reloading) return;
+      offlineState.reloading = true;
+      location.reload();
     } catch (e) {
-      console.warn('[refresh] service worker did not update', e);
+      console.warn('[refresh] could not reach the latest app', e);
+      refreshingApp = false;
+      controls.forEach(b => b.classList.remove('is-busy'));
+      showSaveStatus('Could not update app. Try again online.', 'error');
     }
-
-    // controllerchange reloads by itself when a new worker took over; this is
-    // the path for the ordinary case where the worker was already current.
-    if (offlineState.reloading) return;
-    offlineState.reloading = true;
-    location.reload();
   }
   window.forceRefreshApp = forceRefreshApp;
+  // Native keyboard alternative for a standalone PWA on a non-touch display.
+  document.addEventListener('keydown', e => {
+    if (!(e.metaKey || e.ctrlKey) || !e.shiftKey || e.altKey || e.repeat || e.key.toLowerCase() !== 'r') return;
+    if (e.target?.closest?.('input,textarea,select,[contenteditable="true"]')) return;
+    e.preventDefault();
+    forceRefreshApp();
+  });
   /* The download runs itself, so this is a readout rather than a control. It
      only speaks up while there is genuinely something happening, and says
      nothing at all on the common case of an already complete copy. */
@@ -7065,7 +7061,7 @@ customElements.define('loop-loader', LoopLoader);
     <div class="edge-ghost"><span>Collapse</span></div>
     <div class="edge-ghost"><span>Edit</span></div>
     <div class="edge-ghost"><span>Theme</span></div>
-    <div class="edge-ghost"><span>Refresh</span></div>
+    <div class="edge-ghost"><span>Update</span></div>
     <div class="edge-veil"></div>
   </div>
   <div class="edge-layer edge-icons" aria-hidden="true">
@@ -7363,6 +7359,8 @@ customElements.define('loop-loader', LoopLoader);
   }
   function collapseDrawer() {
     isOpen = false;
+    mouseOpened = false;
+    clearTimeout(hoverTimer); clearTimeout(leaveTimer);
     springStart(openS, 0, 320, 32);
     // Normalise the carousel onto the action it settled on — the one last in
     // focus, which is where it will reopen — only once the drawer is fully
@@ -7420,12 +7418,47 @@ customElements.define('loop-loader', LoopLoader);
      real distance rather than by a library's ~3px pre-classification, which is
      what made careful presses vanish in MM's earlier revisions. */
   let pid = null, sx = 0, sy = 0, startScrub = 0, wasOpen = false, axis = null;
-  let prevY = 0, prevT = 0, vy = 0;
+  let prevY = 0, prevT = 0, vy = 0, mousePress = false;
+  let mouseOpened = false, hoverTimer = null, leaveTimer = null, lastWheel = 0;
+  // The existing invisible bezel becomes mouse-accessible, with no new chrome.
+  // Touch swipes are unchanged; a mouse can hover, click or scroll the carousel.
+  surfaceEl.addEventListener('pointerenter', e => {
+    if (e.pointerType !== 'mouse') return;
+    clearTimeout(leaveTimer);
+    if (isOpen || pid !== null) return;
+    clearTimeout(hoverTimer);
+    hoverTimer = setTimeout(() => {
+      if (pid !== null || isOpen) return;
+      mouseOpened = true;
+      openDrawer();
+    }, 180);
+  });
+  surfaceEl.addEventListener('pointerleave', e => {
+    if (e.pointerType !== 'mouse') return;
+    clearTimeout(hoverTimer);
+    if (mouseOpened && pid === null && isOpen) {
+      leaveTimer = setTimeout(() => {
+        if (pid === null && isOpen) { cancelFling(); springStart(scrubS, Math.round(scrubS.v), 210, 24); collapseDrawer(); }
+        mouseOpened = false;
+      }, 260);
+    }
+  });
+  surfaceEl.addEventListener('wheel', e => {
+    if (!isOpen) return;
+    e.preventDefault();
+    if (!e.deltaY || e.timeStamp - lastWheel < 90) return;
+    lastWheel = e.timeStamp;
+    cancelFling();
+    springStart(scrubS, Math.round(scrubS.to) + Math.sign(e.deltaY), 210, 24);
+  }, { passive: false });
 
   surfaceEl.addEventListener('contextmenu', e => e.preventDefault());
 
   surfaceEl.addEventListener('pointerdown', e => {
-    if (pid !== null) return;
+    if (pid !== null || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    clearTimeout(hoverTimer); clearTimeout(leaveTimer);
+    mousePress = e.pointerType === 'mouse';
+    if (!mousePress) mouseOpened = false;
     // Any touch on the edge means the cue has been read, whether or not the
     // drag goes on to commit.
     endHint();
@@ -7468,7 +7501,11 @@ customElements.define('loop-loader', LoopLoader);
       springSet(openS, expandProgress);
       if (expandProgress > 0.08) springSet(scrubS, startScrub - my / ITEM_SPACING);
       if (last) {
-        if (expandProgress >= OPEN_COMMIT) {
+        if (mousePress && travel <= TAP_SLOP_PX) {
+          mouseOpened = true;
+          openDrawer();
+        } else if (expandProgress >= OPEN_COMMIT) {
+          if (mousePress) mouseOpened = true;
           openDrawer();
           flingAndSettle(-vy / ITEM_SPACING);
         } else {
@@ -8667,6 +8704,6 @@ customElements.define('loop-loader', LoopLoader);
   });
 })();
 </script>
-<script src="trip-spend.js"></script>
+<script src="trip-spend.js?v=31"></script>
 </body>
 </html>
