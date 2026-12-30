@@ -100,6 +100,7 @@
   if(typeof module!=='undefined'&&module.exports){module.exports={analyse,group,subtype,merchantName,isBudgetDay,amount};return}
   let root=document.getElementById('trip-spend-root');if(!root)return;
   let lastBalanceText=null;
+  let ledgerType='',ledgerSort={key:'date',direction:'desc'};
   let snapshot=null,session=null,showPending=true,selectedLeg='all',selectedDay='',loadError='',authBusy=false;
   // Retain the refresh/access tokens only after the owner chooses to remember
   // this browser. Never persist passwords, financial snapshots or user metadata.
@@ -224,6 +225,55 @@
     return card(name,'<div class="sp-line"><span class="sp-label">Spent</span><strong class="sp-mono">'+dual(a.used,rate)+'</strong></div><div class="sp-value '+(a.left<0?'sp-bad':'sp-good')+'">'+dual(Math.abs(a.left),rate)+' '+(a.left<0?'over':'left')+'</div><p class="sp-help">of '+dual(a.limit,rate)+' budget</p><div class="sp-track" role="img" aria-label="'+esc(name+', spent '+money(a.used)+', remaining '+money(a.left))+'">'+pieces+'</div>'+legend(shown.map((r,i)=>[r.name,PALETTE[i%PALETTE.length]]).concat([['Remaining','#9ca3af']]))+bars(a.retailers,10)+(a.left<0?'<p class="sp-callout">Over budget by '+money(-a.left)+'</p>':''),'');
   }
 
+
+  // Filter the current daily-and-misc scope; numeric sorting is currency-independent.
+  const ledgerColumns=[['date','Date'],['merchant','Merchant'],['type','Type'],['status','Status'],['amount','Amount']];
+  const ledgerCollator=new Intl.Collator('en',{sensitivity:'base',numeric:true});
+  function ledgerRows(rows){
+    const shown=rows.filter(r=>!ledgerType||subtype(r)===ledgerType);
+    const direction=ledgerSort.direction==='asc'?1:-1;
+    const value=(row,key)=>key==='date'?(row.date||''):key==='merchant'?merchantName(row):key==='type'?subtype(row):key==='status'?(row.state||''):amount(row);
+    return shown.slice().sort((x,y)=>{
+      const key=ledgerSort.key,l=value(x,key),r=value(y,key);
+      if(key==='date'&&Boolean(l)!==Boolean(r))return l?-1:1;
+      return (key==='amount'?l-r:ledgerCollator.compare(l,r))*direction;
+    });
+  }
+  const ledgerRowHtml=(r,rate)=>'<tr><td>'+esc(dateLabel(r.date))+'</td><td>'+esc(merchantName(r))+'</td><td>'+esc(subtype(r))+'</td><td><span class="sp-status '+(r.state==='Pending'?'pending':'')+'">'+esc(r.state)+'</span></td><td>'+currencyValue(amount(r),'ledger',rate)+'</td></tr>';
+  const ledgerTotalHtml=(rows,rate)=>'<tr><th scope="row" colspan="4">Total <small>'+rows.length+' '+(rows.length===1?'entry':'entries')+'</small></th><td>'+currencyValue(sum(rows,amount),'ledger',rate)+'</td></tr>';
+  const ledgerBodyHtml=(rows,rate)=>rows.length?rows.map(r=>ledgerRowHtml(r,rate)).join(''):'<tr><td colspan="5" class="sp-ledger-empty">No entries match this type in the selected scope.</td></tr>';
+  const ledgerSortArrow=key=>ledgerSort.key!==key?'↕':ledgerSort.direction==='asc'?'↑':'↓';
+  const ledgerSortAria=key=>ledgerSort.key!==key?'none':ledgerSort.direction==='asc'?'ascending':'descending';
+  const ledgerCount=(visible,scoped)=>'Showing '+visible.length+' of '+scoped.length+' entries';
+  function ledgerTable(rows,rate){
+    const types=[...new Set(rows.map(subtype).concat(ledgerType?[ledgerType]:[]))].sort(ledgerCollator.compare);
+    const shown=ledgerRows(rows);
+    const options='<option value="">All types</option>'+types.map(t=>'<option value="'+esc(t)+'" '+(ledgerType===t?'selected':'')+'>'+esc(t)+'</option>').join('');
+    const headers=ledgerColumns.map(([key,label])=>'<th scope="col" data-sp-sort-th="'+key+'" aria-sort="'+ledgerSortAria(key)+'"><button type="button" class="sp-ledger-sort" data-sp-sort="'+key+'">'+(key==='amount'?'<span data-sp-currency-heading>'+cardCurrency('ledger',rate)+'</span>':esc(label))+' <span class="sp-sort-indicator" aria-hidden="true">'+ledgerSortArrow(key)+'</span></button></th>').join('');
+    return '<div class="sp-ledger-tools"><label>Type <select class="sp-select" data-sp-ledger-type aria-label="Filter ledger by transaction type">'+options+'</select></label><span class="sp-help" data-sp-ledger-count role="status" aria-live="polite">'+ledgerCount(shown,rows)+'</span></div><div class="sp-table-wrap"><table class="sp-table sp-ledger-table"><thead><tr>'+headers+'</tr></thead><tbody data-sp-ledger-body>'+ledgerBodyHtml(shown,rate)+'</tbody><tfoot data-sp-ledger-total>'+ledgerTotalHtml(shown,rate)+'</tfoot></table></div>';
+  }
+  function bindLedger(rows,rate){
+    const section=root.querySelector('[data-sp-currency-card="ledger"]');
+    if(!section)return;
+    const apply=()=>{
+      const shown=ledgerRows(rows);
+      section.querySelector('[data-sp-ledger-body]').innerHTML=ledgerBodyHtml(shown,rate);
+      section.querySelector('[data-sp-ledger-total]').innerHTML=ledgerTotalHtml(shown,rate);
+      section.querySelector('[data-sp-ledger-count]').textContent=ledgerCount(shown,rows);
+      section.querySelectorAll('[data-sp-sort-th]').forEach(th=>{
+        const key=th.dataset.spSortTh;
+        th.setAttribute('aria-sort',ledgerSortAria(key));
+        th.querySelector('.sp-sort-indicator').textContent=ledgerSortArrow(key);
+      });
+    };
+    section.querySelector('[data-sp-ledger-type]').onchange=e=>{ledgerType=e.target.value;apply()};
+    section.querySelectorAll('[data-sp-sort]').forEach(button=>button.onclick=()=>{
+      const key=button.dataset.spSort;
+      if(!ledgerColumns.some(([k])=>k===key))return;
+      ledgerSort={key,direction:ledgerSort.key===key?(ledgerSort.direction==='asc'?'desc':'asc'):(key==='date'?'desc':'asc')};
+      apply();
+    });
+  }
   // The balance is an authenticated, in-memory ledger estimate. Never persist it
   // or derive it from the scoped spending filters.
   // Use one full glyph per tile; animated overlays use exactly the same glyph
@@ -272,10 +322,11 @@
     '<div class="sp-grid">'+label('Daily & misc spent',money(a.actualDaily),'of '+money(a.dailyLimit)+' plan','',a.actualDaily,a.fx)+label('Gross allowance left',money(a.leftTotal),'After unallocated purchases',a.leftTotal<0?'sp-bad':'sp-good',a.leftTotal,a.fx)+label('Daily pace',fmt(completedAvg),'Completed calendar days only','',completedAvg,a.fx)+label('Blended buy rate',fxLabel,a.fxComplete?'All funding events verified':'Awaiting full funding evidence')+'</div>'+
     heading('Cash runway','Budget and liquidity are not the same thing.')+'<div class="sp-grid">'+card('Available vs remaining allocation','<div class="sp-value">'+dual(liquidity.available,a.fx)+'</div>'+line('Global available',fmt(liquidity.bank))+line('Tracked cash',fmt(liquidity.cash))+line('Remaining allowance',money(liquidity.leftTotal))+'<div class="sp-track"><span style="background:var(--accent);width:'+Math.min(100,Math.max(0,liquidity.available/Math.max(liquidity.leftTotal,1)*100))+'%"></span></div><p class="sp-help">Tracked cash is a ledger estimate, not a physical count. The balance counts all pending movements.</p>')+card('Funding gap & pace','<div class="sp-value '+(liquidity.gap>0?'sp-bad':'sp-good')+'">'+dual(liquidity.gap,a.fx)+'</div>'+line('If all remaining allowances are spent',money(liquidity.gap))+line('Daily pool left',money(liquidity.dailyLeft))+line('Per remaining land-budget day',fmt(liquidity.remainingDailyRate))+'<p class="sp-help">Future days including today: '+liquidity.remainingBudgetDays+' land-budget days. A gap is not a transfer instruction; prepaid costs and future reimbursements are separate.</p>')+'</div>'+
     heading('Spending by trip leg','Actual daily & misc spending vs the Notion land-day estimate ('+money(a.perDay)+'/day). Transit and prepaid cruise days have no base allowance.')+'<div class="sp-grid">'+card('Daily spending pace',legend([['Actual','var(--accent)'],['Estimate','#9ca3af'],['Today · partial','#f59e0b']])+chart+'<p class="sp-help">Tap any day to inspect its transactions. Dates use Miami/New York local time; today is partial.</p>','full')+card('Leg comparison','<div class="sp-table-wrap"><table class="sp-table"><thead><tr><th>Leg</th><th>Spend to date</th><th>Actual/day</th><th>Plan/day</th><th>Δ/day</th></tr></thead><tbody>'+paceRows+'<tr><td><strong>Overall</strong></td><td>'+cv('leg',a.actualDaily)+'</td><td>'+cv('leg',completedAvg)+'</td><td>'+cv('leg',planAvg)+'</td><td>'+cv('leg',completedAvg!==null&&planAvg!==null?completedAvg-planAvg:null)+'</td></tr></tbody></table></div><p class="sp-help">Actual/day uses completed days, including zero-spend days; trips not started show —. Total includes today and '+cv('leg',a.undated)+' undated; neither is used in the completed-day average. Boundary dates are assigned once: Dec 24 to NYC I; Jan 10 to NYC II. This compares the daily allowance only, not airfare, hotel, shopping or prepaid costs.</p>','full','leg',a.fx,a.fxComplete)+card('Land-day variance','<div class="sp-value '+(a.landActual<=a.landPlan?'sp-good':'sp-bad')+'">'+dual(Math.abs(a.landPlan-a.landActual),a.fx)+' '+(a.landActual<=a.landPlan?'under':'over')+'</div>'+line('Actual on completed budget days',money(a.landActual))+line('Estimate',money(a.landPlan))+line('Today, partial',money(a.todayActual))+'<p class="sp-help">Separate from transit days, the cruise and undated spend.</p>')+card('Your actual exchange rate',fxBody)+'</div>'+
-    heading('Daily & misc intelligence','Look at where the money goes, not just the ledger categories.')+'<div class="sp-filter"><label>Leg <select class="sp-select" data-sp-leg><option value="all">All dates</option>'+LEGS.map(l=>'<option value="'+l.id+'" '+(selectedLeg===l.id?'selected':'')+'>'+esc(l.name)+'</option>').join('')+'<option value="undated" '+(selectedLeg==='undated'?'selected':'')+'>Undated</option></select></label><label><input type="checkbox" data-sp-pending '+(showPending?'checked':'')+'> Include pending purchases</label>'+(selectedDay?'<button class="sp-btn" data-sp-clear>Clear '+esc(dateLabel(selectedDay))+'</button>':'')+'</div><p class="sp-help">Scope: '+esc(scope)+' · '+money(totalScoped)+' from '+count+' purchase entries</p><div class="sp-grid" style="margin-top:.7rem">'+label('Avg purchase',count?money(totalScoped/count):'—','Per recorded purchase','',count?totalScoped/count:null,a.fx)+label('Top 3 merchant share',totalScoped>0?(sum(scopedMerchants.slice(0,3),x=>x.amount)/totalScoped*100).toFixed(0)+'%':'—','Concentration of daily outgoings')+label('Pending purchases',money(a.pendingTotal),'All allowances · reserved cash','',a.pendingTotal,a.fx)+label('Pre-budgeted spend',money(a.prebudgeted),'Separate from allowances','',a.prebudgeted,a.fx)+card('Merchant-derived spend types',bars(scopedCategories,10,x=>cv('types',x))+'<p class="sp-help">Derived from merchant names; Notion categories are unchanged.</p>','','types',a.fx,a.fxComplete)+card('Top merchants',bars(scopedMerchants,10,x=>cv('merchants',x))+'<details class="sp-details"><summary>All merchants ('+scopedMerchants.length+')</summary>'+bars(scopedMerchants,scopedMerchants.length,x=>cv('merchants',x))+'</details>','','merchants',a.fx,a.fxComplete)+card('Ledger detail','<div class="sp-table-wrap"><table class="sp-table"><thead><tr><th>Date</th><th>Merchant</th><th>Type</th><th>Status</th><th data-sp-currency-heading>'+cardCurrency('ledger',a.fx)+'</th></tr></thead><tbody>'+legDaily.slice().sort((x,y)=>(y.date||'').localeCompare(x.date||'')).map(r=>'<tr><td>'+esc(dateLabel(r.date))+'</td><td>'+esc(merchantName(r))+'</td><td>'+esc(subtype(r))+'</td><td><span class="sp-status '+(r.state==='Pending'?'pending':'')+'">'+esc(r.state)+'</span></td><td>'+cv('ledger',amount(r))+'</td></tr>').join('')+'</tbody></table></div>','full','ledger',a.fx,a.fxComplete)+'</div>'+
+    heading('Daily & misc intelligence','Look at where the money goes, not just the ledger categories.')+'<div class="sp-filter"><label>Leg <select class="sp-select" data-sp-leg><option value="all">All dates</option>'+LEGS.map(l=>'<option value="'+l.id+'" '+(selectedLeg===l.id?'selected':'')+'>'+esc(l.name)+'</option>').join('')+'<option value="undated" '+(selectedLeg==='undated'?'selected':'')+'>Undated</option></select></label><label><input type="checkbox" data-sp-pending '+(showPending?'checked':'')+'> Include pending purchases</label>'+(selectedDay?'<button class="sp-btn" data-sp-clear>Clear '+esc(dateLabel(selectedDay))+'</button>':'')+'</div><p class="sp-help">Scope: '+esc(scope)+' · '+money(totalScoped)+' from '+count+' purchase entries</p><div class="sp-grid" style="margin-top:.7rem">'+label('Avg purchase',count?money(totalScoped/count):'—','Per recorded purchase','',count?totalScoped/count:null,a.fx)+label('Top 3 merchant share',totalScoped>0?(sum(scopedMerchants.slice(0,3),x=>x.amount)/totalScoped*100).toFixed(0)+'%':'—','Concentration of daily outgoings')+label('Pending purchases',money(a.pendingTotal),'All allowances · reserved cash','',a.pendingTotal,a.fx)+label('Pre-budgeted spend',money(a.prebudgeted),'Separate from allowances','',a.prebudgeted,a.fx)+card('Merchant-derived spend types',bars(scopedCategories,10,x=>cv('types',x))+'<p class="sp-help">Derived from merchant names; Notion categories are unchanged.</p>','','types',a.fx,a.fxComplete)+card('Top merchants',bars(scopedMerchants,10,x=>cv('merchants',x))+'<details class="sp-details"><summary>All merchants ('+scopedMerchants.length+')</summary>'+bars(scopedMerchants,scopedMerchants.length,x=>cv('merchants',x))+'</details>','','merchants',a.fx,a.fxComplete)+card('Ledger detail',ledgerTable(legDaily,a.fx),'full','ledger',a.fx,a.fxComplete)+'</div>'+
     heading('Shopping · retailer breakdown','Overall trip budgets; retailer segments are driven by included expense entries. Shared spending remains separate.')+'<div class="sp-grid">'+budgetCard(ramoTotal,'Ramo · gross',a.fx)+budgetCard(find('Fez · shopping'),'Fez',a.fx)+budgetCard(find('Ramo · cigars'),'Ramo · cigar allowance',a.fx)+budgetCard(find('Ramo · discretionary'),'Ramo · discretionary',a.fx)+budgetCard(find('Shared shopping'),'Joint shopping',a.fx)+card('Reconciliation notes',line('Unallocated spend',money(a.unallocated))+line('Pending spend (all)',money(a.pendingTotal))+line('Settled daily & misc',money(settled.actualDaily))+line('Total included allowance spend',money(a.usedTotal))+'<p class="sp-help">Ramo’s gross budget includes Xolisa’s expected contribution. A receivable is not an actual repayment. Refunds reduce spending; transfers, holds and voids are excluded from expense charts. ZAR-only rows require USD values in Notion to enter USD totals.</p>')+'</div>'+
     '<p class="sp-help" style="margin-top:1.3rem">Source: read-only Notion projection. To add or correct records, use your Notion trip ledger, not this dashboard. Refresh data retrieves the latest synced snapshot. Use Update in the edge menu to reload the app itself.</p>';
     if(merchantsExpanded){const details=root.querySelector('[data-sp-currency-card="merchants"] details');if(details)details.open=true}
+    bindLedger(legDaily,a.fx);
     root.querySelectorAll('[data-sp-currency]').forEach(button=>button.onclick=()=>changeCardCurrency(button,a.fx));
     root.querySelector('[data-sp-refresh]').onclick=()=>load();
     root.querySelector('[data-sp-lock]').onclick=()=>{writeSession(null);snapshot=null;auth('Dashboard locked.')};
