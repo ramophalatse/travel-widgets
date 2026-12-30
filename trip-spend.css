@@ -146,3 +146,22 @@
 #panel-spend .sp-day button[aria-pressed="true"]{background:var(--accent);color:white;border-radius:4px;padding:2px 4px}
 #panel-spend .sp-day button[aria-pressed="true"] small{color:inherit}
 #panel-spend .sp-day button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+
+/* Ledger-specific controls: sorting leaves the footer and other cards intact. */
+#panel-spend .sp-ledger-tools{display:flex;justify-content:space-between;align-items:center;gap:.65rem;flex-wrap:wrap;margin:.7rem 0 .25rem}
+#panel-spend .sp-ledger-tools label{display:flex;align-items:center;gap:.45rem;font-size:.78rem;color:var(--text2);font-weight:600;min-width:0}
+#panel-spend .sp-ledger-tools .sp-select{min-height:36px;padding:.42rem .6rem;max-width:min(64vw,18rem);font-size:.78rem}
+#panel-spend .sp-ledger-tools .sp-help{margin:0}
+#panel-spend .sp-ledger-table th{padding:.2rem .4rem}
+#panel-spend .sp-ledger-sort{display:inline-flex;align-items:center;gap:.3rem;border:0;border-radius:4px;background:transparent;padding:.4rem 0;color:var(--text2);font-family:inherit;font-size:inherit;font-weight:600;cursor:pointer;white-space:nowrap;transition:color 140ms ease}
+#panel-spend .sp-ledger-sort .sp-sort-indicator{font-size:.85em;opacity:.45}
+#panel-spend .sp-ledger-table th[aria-sort="ascending"] .sp-ledger-sort,#panel-spend .sp-ledger-table th[aria-sort="descending"] .sp-ledger-sort{color:var(--accent)}
+#panel-spend .sp-ledger-table th[aria-sort="ascending"] .sp-sort-indicator,#panel-spend .sp-ledger-table th[aria-sort="descending"] .sp-sort-indicator{opacity:1}
+#panel-spend .sp-ledger-sort:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#panel-spend .sp-ledger-table tfoot th,#panel-spend .sp-ledger-table tfoot td{background:var(--bg2);border-top:2px solid var(--border2);border-bottom:0;padding:.7rem .4rem;color:var(--text);font-weight:700}
+#panel-spend .sp-ledger-table tfoot th{text-align:left}
+#panel-spend .sp-ledger-table tfoot small{color:var(--text2);font-weight:500;margin-left:.35rem}
+#panel-spend .sp-ledger-empty{text-align:center;padding:1rem .4rem;color:var(--text2)}
+@media(hover:hover){#panel-spend .sp-ledger-sort:hover{color:var(--accent)}}
+@media(pointer:coarse){#panel-spend .sp-ledger-sort,#panel-spend .sp-ledger-tools .sp-select{min-height:42px}}
+@media(prefers-reduced-motion:reduce){#panel-spend .sp-ledger-sort{transition:none}}
