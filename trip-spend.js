@@ -4,6 +4,7 @@
   const API = 'https://cwnlofcrstwxoemzyazm.supabase.co';
   const KEY = 'sb_publishable_YR2yvumMz2KJdYWv8-YmWw_twduUCXn';
   const SESSION = 'trip-spend-session-v1';
+  const REMEMBERED_SESSION = 'trip-spend-remembered-session-v1';
   const PALETTE=['#059669','#3b82f6','#a78bfa','#f59e0b','#f472b6','#14b8a6','#64748b','#d97706'];
   const LEGS = [
     {id:'outbound',name:'Outbound / transit',start:'2026-12-21',end:'2026-12-21'},
@@ -99,8 +100,32 @@
   if(typeof module!=='undefined'&&module.exports){module.exports={analyse,group,subtype,merchantName,isBudgetDay,amount};return}
   let root=document.getElementById('trip-spend-root');if(!root)return;
   let snapshot=null,session=null,showPending=true,selectedLeg='all',selectedDay='',loadError='',authBusy=false;
-  const readSession=()=>{try{return JSON.parse(sessionStorage.getItem(SESSION)||'null')}catch{return null}};
-  const writeSession=data=>{if(data && !data.expires_at && data.expires_in)data.expires_at=Date.now()/1000+Number(data.expires_in);session=data;try{if(data)sessionStorage.setItem(SESSION,JSON.stringify(data));else sessionStorage.removeItem(SESSION)}catch{}};
+  // Retain the refresh/access tokens only after the owner chooses to remember
+  // this browser. Never persist passwords, financial snapshots or user metadata.
+  let rememberDevice=false, sessionEpoch=0;
+  const readStored=(storage,key)=>{try{const value=JSON.parse(storage.getItem(key)||'null');return value?.access_token&&value?.refresh_token?value:null}catch{return null}};
+  const readSession=()=>{
+    let saved=null,transient=null;
+    try{saved=readStored(localStorage,REMEMBERED_SESSION)}catch{}
+    if(saved){rememberDevice=true;return saved}
+    try{transient=readStored(sessionStorage,SESSION)}catch{}
+    rememberDevice=false;return transient;
+  };
+  const writeSession=(data,remember=rememberDevice)=>{
+    if(!data){
+      session=null;rememberDevice=false;sessionEpoch++;
+      try{localStorage.removeItem(REMEMBERED_SESSION)}catch{}
+      try{sessionStorage.removeItem(SESSION)}catch{}
+      return;
+    }
+    session={access_token:data.access_token,refresh_token:data.refresh_token,expires_at:data.expires_at||(Date.now()/1000+Number(data.expires_in||3600))};
+    rememberDevice=Boolean(remember);
+    if(rememberDevice){
+      try{localStorage.setItem(REMEMBERED_SESSION,JSON.stringify(session));try{sessionStorage.removeItem(SESSION)}catch{};return}catch{rememberDevice=false}
+    }
+    try{localStorage.removeItem(REMEMBERED_SESSION)}catch{}
+    try{sessionStorage.setItem(SESSION,JSON.stringify(session))}catch{}
+  };
   async function request(path,options={}){
     const response=await fetch(API+path,{...options,cache:'no-store',headers:{apikey:KEY,'Content-Type':'application/json',...(options.headers||{})}});
     const data=await response.json().catch(()=>null);
@@ -111,29 +136,36 @@
     if(!session)session=readSession();
     if(!session?.access_token)throw new Error('Sign in to see private spending.');
     if(session.expires_at && session.expires_at<=Date.now()/1000+45){
+      const epoch=sessionEpoch;
       if(!session.refresh_token)throw new Error('Session expired.');
-      const a=await request('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:JSON.stringify({refresh_token:session.refresh_token})});writeSession(a);
+      try {
+        const a=await request('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:JSON.stringify({refresh_token:session.refresh_token})});if(epoch!==sessionEpoch)throw new Error('Dashboard locked.');writeSession(a);
+      } catch(e) {
+        if([400,401,403].includes(e.status)){writeSession(null);snapshot=null;throw new Error('Your saved sign-in expired. Sign in again.')}
+        throw e;
+      }
     }
     return session.access_token;
   }
   async function load(){
-    if(authBusy)return;authBusy=true;loadError='';
+    if(authBusy)return;authBusy=true;loadError='';const epoch=sessionEpoch;
     try {
-      const token=await ensureSession();
+      const token=await ensureSession();if(epoch!==sessionEpoch)return;
       const data=await request('/rest/v1/trip_spend_projection?select=snapshot,updated_at&trip_key=eq.us-trip-2026&limit=1',{headers:{Authorization:'Bearer '+token}});
+      if(epoch!==sessionEpoch)return;
       if(!Array.isArray(data)||!data[0]?.snapshot)throw new Error('No private trip data is available for this account.');
       snapshot=data[0].snapshot;
       if(snapshot.version!==1||!Array.isArray(snapshot.transactions))throw new Error('Unsupported dashboard data. Ask Dot to refresh it.');
       render();
-    }catch(e){loadError=e.message;if(e.status===401||e.status===403){writeSession(null);snapshot=null}if(snapshot)render();else auth(loadError)}finally{authBusy=false}
+    }catch(e){if(epoch!==sessionEpoch&&session===null&&e.message==='Dashboard locked.')return;loadError=e.message;if(e.status===401||e.status===403){writeSession(null);snapshot=null}if(snapshot)render();else auth(loadError)}finally{authBusy=false}
   }
   function auth(msg=''){
-    root.innerHTML='<div class="sp-head"><div><p class="sp-kicker">Private · Notion powered</p><h1>Spend</h1><p class="sp-sub">A clearer picture of the trip, without sharing your financial records publicly.</p></div></div><div class="sp-card sp-auth"><h2>Unlock your dashboard</h2><p class="sp-sub">Sign in using your existing That Sorted Life account. This is a separate, read-only view of your Notion trip ledger.</p><form id="sp-signin"><label>Email<input class="sp-field" name="email" type="email" autocomplete="username" required></label><label>Password<input class="sp-field" name="password" type="password" autocomplete="current-password" required></label><button class="sp-btn primary" type="submit">Sign in securely</button></form><p class="sp-help">No financial data is embedded in the public itinerary. Your sign-in is held in this browser session. </p><p id="sp-auth-status" role="status" aria-live="polite">'+esc(msg)+'</p></div>';
+    root.innerHTML='<div class="sp-head"><div><p class="sp-kicker">Private · Notion powered</p><h1>Spend</h1><p class="sp-sub">A clearer picture of the trip, without sharing your financial records publicly.</p></div></div><div class="sp-card sp-auth"><h2>Unlock your dashboard</h2><p class="sp-sub">Sign in using your existing That Sorted Life account. This is a separate, read-only view of your Notion trip ledger.</p><form id="sp-signin"><label>Email<input class="sp-field" name="email" type="email" autocomplete="username" required></label><label>Password<input class="sp-field" name="password" type="password" autocomplete="current-password" required></label><label class="sp-remember"><input name="remember" type="checkbox" checked> Stay signed in on this device</label><button class="sp-btn primary" type="submit">Sign in securely</button></form><p class="sp-help">Use this on your own device. Your sign-in can be remembered; your password and financial records are not saved here. Lock forgets the saved sign-in. Uncheck on a shared device.</p><p id="sp-auth-status" role="status" aria-live="polite">'+esc(msg)+'</p></div>';
     root.querySelector('#sp-signin').addEventListener('submit',async event=>{
       event.preventDefault();if(authBusy)return;authBusy=true;
       const f=event.currentTarget,status=root.querySelector('#sp-auth-status'),button=f.querySelector('button');
       button.disabled=true;status.textContent='Signing in…';
-      try{const data=new FormData(f);const a=await request('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email:String(data.get('email')).trim(),password:String(data.get('password'))})});writeSession(a);f.reset();authBusy=false;await load()}catch(e){writeSession(null);status.textContent=e.message;button.disabled=false;authBusy=false}
+      try{const data=new FormData(f);const a=await request('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email:String(data.get('email')).trim(),password:String(data.get('password'))})});writeSession(a,data.get('remember')==='on');f.reset();authBusy=false;await load()}catch(e){writeSession(null);status.textContent=e.message;button.disabled=false;authBusy=false}
     });
   }
   const label=(text,value,detail='',cls='',usd=null,rate=null)=>'<div class="sp-card quarter"><div class="sp-label">'+esc(text)+'</div><div class="sp-value '+cls+'">'+esc(value)+zarSup(usd,rate)+'</div><p class="sp-help">'+esc(detail)+'</p></div>';
@@ -188,5 +220,11 @@
   const panel=document.getElementById('panel-spend');
   new MutationObserver(activate).observe(panel,{attributes:true,attributeFilter:['class']});
   window.addEventListener('online',()=>{if(panel.classList.contains('active')&&readSession())load()});
-  auth(); activate();
+  // Keep a saved session transparent: reload the private data only after
+  // authenticating, and immediately lock another open window if it was forgotten.
+  window.addEventListener('storage',e=>{
+    if(e.key===REMEMBERED_SESSION&&e.newValue===null&&rememberDevice){writeSession(null);snapshot=null;auth('Dashboard locked.')}
+  });
+  if(readSession())root.innerHTML='<div class="sp-card sp-auth"><p class="sp-help" role="status">Loading your private dashboard…</p></div>';else auth();
+  activate();
 })();
