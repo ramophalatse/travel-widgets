@@ -47,3 +47,8 @@
 .sp-empty{padding:1rem 0;color:var(--text2);font-size:.83rem}
 @media(max-width:760px){.sp-card.third,.sp-card.quarter{grid-column:span 6}.sp-card{padding:.85rem}.sp-grid{gap:.6rem}}
 @media(max-width:480px){#panel-spend .spend-page{padding-top:1rem}.sp-card:not(.quarter){grid-column:span 12}.sp-card.quarter{grid-column:span 6}.sp-card .sp-value{font-size:1.22rem}.sp-daily-chart{grid-auto-columns:minmax(27px,1fr);overflow-x:auto}.sp-bar-row{grid-template-columns:minmax(86px,1.18fr) minmax(50px,1fr) auto}.sp-account-grid{grid-template-columns:1fr}.sp-controls{width:100%}.sp-btn{padding:.55rem .7rem}}
+
+/* Keep the rand equivalent compact and readable, even in two-column phone cards. */
+#panel-spend .sp-card .sp-value{white-space:normal;line-height:1.35}
+#panel-spend .sp-zar{display:inline-block;white-space:nowrap;vertical-align:super;font-family:var(--sans);font-size:.58em;line-height:1.15;color:var(--text2);font-weight:600;letter-spacing:0;margin-inline-start:.35em;font-variant-numeric:tabular-nums}
+#panel-spend .sp-help .sp-zar,#panel-spend .sp-mono .sp-zar{font-size:.76em}
