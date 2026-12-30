@@ -55,3 +55,18 @@
 
 #panel-spend .sp-auth .sp-remember{display:flex;align-items:center;gap:.5rem;cursor:pointer;grid-template-columns:auto 1fr;min-height:34px}
 #panel-spend .sp-auth .sp-remember input{width:1rem;height:1rem;accent-color:var(--accent)}
+
+/* Compact, card-local currency switches. Selection changes text, not bar widths. */
+#panel-spend .sp-card-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:.6rem;min-width:0}
+#panel-spend .sp-card-heading h2{flex:1;min-width:0}
+#panel-spend .sp-currency-control{display:flex;align-items:flex-end;flex-direction:column;gap:.25rem;flex:none}
+#panel-spend .sp-currency-switch{display:inline-grid;grid-template-columns:1fr 1fr;align-items:center;gap:2px;padding:3px;border-radius:999px;background:var(--bg2);border:1px solid var(--border2);color:var(--text2);font:600 .68rem var(--sans);cursor:pointer;min-height:32px}
+#panel-spend .sp-currency-switch span{padding:.36rem .48rem;min-width:32px;text-align:center;border-radius:999px}
+#panel-spend .sp-currency-switch[aria-checked="false"] span:first-child,#panel-spend .sp-currency-switch[aria-checked="true"] span:last-child{background:var(--accent);color:white}
+#panel-spend .sp-currency-switch:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#panel-spend .sp-currency-switch:disabled{opacity:.55;cursor:not-allowed}
+#panel-spend .sp-currency-note{font:.65rem var(--sans);color:var(--text2);white-space:nowrap}
+#panel-spend .sp-currency-note[hidden]{display:none}
+#panel-spend [data-sp-currency-card] .sp-bar-row{grid-template-columns:minmax(0,1.15fr) minmax(24px,1fr) auto}
+#panel-spend [data-sp-currency-card] .sp-table td .sp-currency-value{white-space:nowrap;font-variant-numeric:tabular-nums}
+@media(pointer:coarse){#panel-spend .sp-currency-switch{min-height:40px}}
