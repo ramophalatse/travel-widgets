@@ -19,7 +19,7 @@
    never change and are media like any other. The page sends the list it uses
    (SAVE_URLS) and they are kept in MEDIA alongside the manifest's files. */
 
-const SHELL = 'ti-shell-v30';
+const SHELL = 'ti-shell-v31';
 const MEDIA = 'ti-media-v12';
 const SCOPE = new URL(self.registration.scope);
 
@@ -29,8 +29,8 @@ const SHELL_URLS = [
   'trip-savings-schedule.html',
   'trip-weather.css',
   'trip-weather.js',
-  'trip-spend.js',
-  'trip-spend.css',
+  'trip-spend.js?v=31',
+  'trip-spend.css?v=31',
   'rssc-asia-2028-itinerary.html',
   'rssc-asia-2028.webmanifest',
   'offline-manifest.json',
@@ -64,7 +64,7 @@ const BETWEEN_FILES_MS = 120;
 self.addEventListener('install', event => {
   // The shell is small and every entry matters, so a single failure should not
   // leave a half-built cache claiming to be complete: addAll is all-or-nothing.
-  event.waitUntil(caches.open(SHELL).then(c => c.addAll(SHELL_URLS)));
+  event.waitUntil(caches.open(SHELL).then(c => c.addAll(SHELL_URLS.map(url => new Request(url, { cache: 'reload' })))));
 });
 
 self.addEventListener('activate', event => {
@@ -226,7 +226,10 @@ self.addEventListener('fetch', event => {
 
   if (MEDIA_PATH.test(url.pathname)) return event.respondWith(cacheFirst(req, MEDIA));
 
-  if (url.origin === SCOPE.origin) return event.respondWith(cacheFirst(req, SHELL));
+  if (url.origin === SCOPE.origin) {
+    if (req.cache === 'reload' || req.cache === 'no-cache') return event.respondWith(refreshFromNetwork(req));
+    return event.respondWith(cacheFirst(req, SHELL));
+  }
 });
 
 /* Network first, so an online visit always gets the current page rather than
@@ -258,6 +261,14 @@ async function navigateFirst(req) {
       { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } }
     );
   }
+}
+
+/* Explicit in-app refresh must actually reach the network. Never delete the
+   old cache before a successful response, or an offline update could strand the app. */
+async function refreshFromNetwork(req) {
+  const res = await fetch(req);
+  if (res.ok) await (await caches.open(SHELL)).put(req, res.clone());
+  return res;
 }
 
 async function cacheFirst(req, cacheName) {
