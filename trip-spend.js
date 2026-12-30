@@ -226,21 +226,26 @@
 
   // The balance is an authenticated, in-memory ledger estimate. Never persist it
   // or derive it from the scoped spending filters.
+  // Use one full glyph per tile; animated overlays use exactly the same glyph
+  // positioning and are clipped only during the mechanical flip.
   function balanceHero(balance,rate,animate){
     const formatted=Number.isFinite(balance)?money(balance):null;
     const prior=lastBalanceText;
     lastBalanceText=formatted;
     const previousChars=Array.from(prior||'');
     const chars=Array.from(formatted||'—');
-    const face=(position,char,classes='')=>'<span class="sp-flap-face sp-flap-'+position+' '+classes+'"><span>'+esc(char)+'</span></span>';
+    const digitCount=chars.filter(ch=>/\d/.test(ch)).length;
+    const units=(digitCount*.95+(chars.length-digitCount)*.46+.5).toFixed(2);
+    const face=(char,classes='')=>'<span class="sp-flap-face '+classes+'">'+esc(char)+'</span>';
     const tiles=chars.map((char,i)=>{
-      if(!/\d/.test(char))return '<span class="sp-flap-separator">'+esc(char)+'</span>';
+      if(!/\d/.test(char))return '<span class="sp-flap-separator '+(char==='$'?'sp-flap-dollar':'')+'">'+esc(char)+'</span>';
       const previous=previousChars[previousChars.length-chars.length+i]||'–';
       const old=/\d/.test(previous)?previous:'–';
       const flipping=animate&&old!==char&&!reduceMotion();
-      return '<span class="sp-flap-tile" style="--sp-flap-delay:'+Math.min(i*45,300)+'ms">'+face('upper',char)+face('lower',char)+(flipping?face('lower',old,'sp-flap-old-bottom')+face('upper',old,'sp-flap-old-top')+face('lower',char,'sp-flap-new-bottom'):'')+'</span>';
+      return '<span class="sp-flap-tile" style="--sp-flap-delay:'+Math.min(i*45,300)+'ms">'+face(char,'sp-flap-base')+(flipping?face(old,'sp-flap-old-bottom')+face(old,'sp-flap-old-top')+face(char,'sp-flap-new-bottom'):'')+'<span class="sp-flap-seam"></span></span>';
     }).join('');
-    return '<section class="sp-balance-hero" aria-labelledby="sp-balance-title"><div class="sp-balance-copy"><p class="sp-balance-kicker">ACCOUNT BALANCE</p><h2 id="sp-balance-title">Global USD</h2><p class="sp-balance-caption">Available after pending transactions</p></div><div class="sp-balance-readout"><div class="sp-flap-shell" role="img" aria-label="'+esc(formatted||'Balance unavailable')+'"><div class="sp-flap-digits" aria-hidden="true">'+tiles+'</div></div><div class="sp-balance-meta"><span>Notion ledger estimate</span>'+(Number.isFinite(balance)&&validRate(rate)?'<strong title="Indicative at the blended buy rate">≈ '+esc(randHeadline(balance*rate))+'</strong>':'')+'</div></div></section>';
+    const cardArt='<svg class="sp-global-card" aria-hidden="true" viewBox="0 0 320 202" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="sp-card-field" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#475a5b"/><stop offset=".45" stop-color="#263536"/><stop offset="1" stop-color="#131c20"/></linearGradient><linearGradient id="sp-card-sweep" x1="0" y1="0" x2=".3" y2="1"><stop stop-color="#b8e6e8"/><stop offset=".42" stop-color="#477b81"/><stop offset="1" stop-color="#00aaca"/></linearGradient><linearGradient id="sp-card-chip" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f4f0d7"/><stop offset=".5" stop-color="#c5bfa1"/><stop offset="1" stop-color="#ede5c3"/></linearGradient><radialGradient id="sp-card-shine" cx=".12" cy=".1" r=".9"><stop stop-color="#fff" stop-opacity=".14"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><clipPath id="sp-card-clip"><rect width="320" height="202" rx="12"/></clipPath></defs><g clip-path="url(#sp-card-clip)"><rect width="320" height="202" rx="12" fill="url(#sp-card-field)"/><path d="M72 -6 C21 66 24 137 77 209" stroke="url(#sp-card-sweep)" stroke-width="5.5" fill="none"/><path d="M74 -5 C24 65 27 136 80 208" stroke="#13272a" opacity=".25" stroke-width="1.4" fill="none"/><rect width="320" height="202" fill="url(#sp-card-shine)"/><text x="20" y="28" fill="#11badb" font-family="Arial, sans-serif" font-size="14" font-weight="700">Global Account</text><g transform="translate(34 70)"><rect width="42" height="31" rx="5" fill="url(#sp-card-chip)" stroke="#bcb698" stroke-width=".8"/><path d="M0 10h14l2-10 M0 20h14l2 11 M42 10H28l-2-10 M42 20H28l-2 11 M14 10v10m14-10v10M16 4h10m-10 23h10" stroke="#7d806d" stroke-width=".65" fill="none"/></g><g transform="translate(218 98)" fill="#0db7d8"><circle r="35" fill="none" stroke="#0db7d8" stroke-width="3.7"/><path d="M-16 -17 Q0 -20 16 -17 L16 -12 Q0 -15 -16 -12Z M-23 -9 Q0 -13 23 -9 L23 -5 Q0 -9 -23 -5Z M-26 0 Q0 -5 26 0 L26 5 Q13 3 9 11 Q6 17 5 22 H-5 Q-6 17 -9 11 Q-14 3 -26 5Z M-4 5 L0 11 L4 5Z" fill-rule="evenodd"/></g><text x="304" y="178" text-anchor="end" fill="#f2f7f6" font-family="Arial, sans-serif" font-style="italic" font-weight="800" font-size="30">VISA</text><text x="304" y="191" text-anchor="end" fill="#ecefee" font-family="Arial, sans-serif" font-size="10.5" font-style="italic">Signature</text><rect x=".6" y=".6" width="318.8" height="200.8" rx="11.3" fill="none" stroke="#fff" stroke-opacity=".14"/></g></svg>';
+    return '<section class="sp-balance-hero" aria-labelledby="sp-balance-title"><div class="sp-balance-identity">'+cardArt+'<div class="sp-balance-copy"><p class="sp-balance-kicker">ACCOUNT BALANCE</p><h2 id="sp-balance-title">Global USD</h2><p class="sp-balance-caption">Available after pending transactions</p></div></div><div class="sp-balance-readout"><div class="sp-flap-shell" style="--sp-flap-units:'+units+'" role="img" aria-label="'+esc(formatted||'Balance unavailable')+'"><div class="sp-flap-digits" aria-hidden="true">'+tiles+'</div></div><div class="sp-balance-meta"><span>Notion ledger estimate</span>'+(Number.isFinite(balance)&&validRate(rate)?'<strong title="Indicative at the blended buy rate">≈ '+esc(randHeadline(balance*rate))+'</strong>':'')+'</div></div></section>';
   }
   function render(motion=''){
     if(!snapshot){auth();return}
