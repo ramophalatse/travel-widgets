@@ -19,6 +19,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Hanken+Grotesk:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="trip-weather.css">
+<link rel="stylesheet" href="trip-spend.css">
 <style>
   :root {
     --bg:#f7f6f1;--bg2:#edebe5;--bg3:#f1efeb;--card:#ffffff;
@@ -1514,6 +1515,7 @@
     <button class="nav-tab" data-leg="cruise" onclick="showLeg('cruise',this)"><span class="tab-emoji">🚢</span>Cruise</button>
     <button class="nav-tab" data-leg="nyc2" onclick="showLeg('nyc2',this)"><span class="tab-emoji">🗽</span>New York 2</button>
     <button class="nav-tab" data-leg="budget" onclick="showLeg('budget',this)"><span class="tab-emoji">💰</span>Budget</button>
+    <button class="nav-tab" data-leg="spend" onclick="showLeg('spend',this)"><span class="tab-emoji">📊</span>Spend</button>
     <button class="nav-tab" data-leg="packing" onclick="showLeg('packing',this)"><span class="tab-emoji">🧳</span>Packing List</button>
   </div>
   <!-- The masthead toolbar's desktop controls relocate here once the masthead
@@ -2160,7 +2162,7 @@
           <div class="total-amount">~R3,274</div>
         </div>
       </div>
-    </div></div><div class="leg-panel" id="panel-budget"><div class="summary-section">
+    </div></div><div class="leg-panel" id="panel-spend"><div class="spend-page" id="trip-spend-root"></div></div><div class="leg-panel" id="panel-budget"><div class="summary-section">
   <div class="summary-header"><div class="summary-title">Trip Cost Summary</div></div>
   <table class="summary-table" data-budget-key="summary">
     <tr><td>✈️ Flights (4 passengers · all legs)</td><td>R115,000</td></tr>
@@ -8665,5 +8667,6 @@ customElements.define('loop-loader', LoopLoader);
   });
 })();
 </script>
+<script src="trip-spend.js"></script>
 </body>
 </html>
