@@ -165,3 +165,10 @@
 @media(hover:hover){#panel-spend .sp-ledger-sort:hover{color:var(--accent)}}
 @media(pointer:coarse){#panel-spend .sp-ledger-sort,#panel-spend .sp-ledger-tools .sp-select{min-height:42px}}
 @media(prefers-reduced-motion:reduce){#panel-spend .sp-ledger-sort{transition:none}}
+
+/* One detail-currency selector, with fixed dual-currency headline pills. */
+#panel-spend .sp-summary-heading{align-items:center}
+#panel-spend .sp-summary-control{display:flex;align-items:center;gap:.6rem}
+#panel-spend .sp-summary-control>span{font-size:.72rem;color:var(--text2);font-weight:600;white-space:nowrap}
+#panel-spend .sp-summary-value{display:inline-block;font-variant-numeric:tabular-nums}
+@media(prefers-reduced-motion:no-preference){#panel-spend [data-sp-motion="summary"] .sp-summary-value{animation:sp-enter 170ms cubic-bezier(.2,.72,.24,1) both}}
