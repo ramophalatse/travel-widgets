@@ -147,8 +147,11 @@
     }
     return session.access_token;
   }
+  const reduceMotion=()=>Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
   async function load(){
     if(authBusy)return;authBusy=true;loadError='';const epoch=sessionEpoch;
+    const previousSnapshot=snapshot,refreshButton=root.querySelector('[data-sp-refresh]');
+    if(refreshButton){refreshButton.disabled=true;refreshButton.setAttribute('aria-busy','true')}
     try {
       const token=await ensureSession();if(epoch!==sessionEpoch)return;
       const data=await request('/rest/v1/trip_spend_projection?select=snapshot,updated_at&trip_key=eq.us-trip-2026&limit=1',{headers:{Authorization:'Bearer '+token}});
@@ -156,8 +159,8 @@
       if(!Array.isArray(data)||!data[0]?.snapshot)throw new Error('No private trip data is available for this account.');
       snapshot=data[0].snapshot;
       if(snapshot.version!==1||!Array.isArray(snapshot.transactions))throw new Error('Unsupported dashboard data. Ask Dot to refresh it.');
-      render();
-    }catch(e){if(epoch!==sessionEpoch&&session===null&&e.message==='Dashboard locked.')return;loadError=e.message;if(e.status===401||e.status===403){writeSession(null);snapshot=null}if(snapshot)render();else auth(loadError)}finally{authBusy=false}
+      render(previousSnapshot?(previousSnapshot.asOf!==snapshot.asOf?'charts':''):'intro');
+    }catch(e){if(epoch!==sessionEpoch&&session===null&&e.message==='Dashboard locked.')return;loadError=e.message;if(e.status===401||e.status===403){writeSession(null);snapshot=null}if(snapshot)render();else auth(loadError)}finally{authBusy=false;if(refreshButton?.isConnected){refreshButton.disabled=false;refreshButton.removeAttribute('aria-busy')}}
   }
   function auth(msg=''){
     root.innerHTML='<div class="sp-head"><div><p class="sp-kicker">Private · Notion powered</p><h1>Spend</h1><p class="sp-sub">A clearer picture of the trip, without sharing your financial records publicly.</p></div></div><div class="sp-card sp-auth"><h2>Unlock your dashboard</h2><p class="sp-sub">Sign in using your existing That Sorted Life account. This is a separate, read-only view of your Notion trip ledger.</p><form id="sp-signin"><label>Email<input class="sp-field" name="email" type="email" autocomplete="username" required></label><label>Password<input class="sp-field" name="password" type="password" autocomplete="current-password" required></label><label class="sp-remember"><input name="remember" type="checkbox" checked> Stay signed in on this device</label><button class="sp-btn primary" type="submit">Sign in securely</button></form><p class="sp-help">Use this on your own device. Your sign-in can be remembered; your password and financial records are not saved here. Lock forgets the saved sign-in. Uncheck on a shared device.</p><p id="sp-auth-status" role="status" aria-live="polite">'+esc(msg)+'</p></div>';
@@ -191,7 +194,15 @@
     button.setAttribute('aria-checked',String(next==='ZAR'));
     const section=button.closest('[data-sp-currency-card]');
     if(!section)return;
-    section.querySelectorAll('.sp-currency-value').forEach(el=>{const value=el.dataset.spUsd===''?null:Number(el.dataset.spUsd);el.textContent=currencyText(value,next,rate)});
+    section.querySelectorAll('.sp-currency-value').forEach(el=>{
+      const value=el.dataset.spUsd===''?null:Number(el.dataset.spUsd),updated=currencyText(value,next,rate);
+      if(el.textContent===updated)return;
+      el.textContent=updated;
+      if(!reduceMotion()&&typeof el.animate==='function'){
+        el.getAnimations?.().forEach(animation=>animation.cancel());
+        el.animate([{opacity:.55,transform:'translateY(2px)'},{opacity:1,transform:'translateY(0)'}],{duration:170,easing:'cubic-bezier(.2,.72,.24,1)'});
+      }
+    });
     section.querySelectorAll('[data-sp-currency-heading]').forEach(el=>el.textContent=next);
     const note=section.querySelector('.sp-currency-note');if(note)note.hidden=next!=='ZAR';
   }
@@ -210,8 +221,9 @@
     const pieces=shown.map((r,i)=>'<span title="'+esc(r.name+' '+money(r.amount))+'" style="width:'+Math.min(100,r.amount/denom*100)+'%;background:'+PALETTE[i%PALETTE.length]+'"></span>').join('');
     return card(name,'<div class="sp-line"><span class="sp-label">Spent</span><strong class="sp-mono">'+dual(a.used,rate)+'</strong></div><div class="sp-value '+(a.left<0?'sp-bad':'sp-good')+'">'+dual(Math.abs(a.left),rate)+' '+(a.left<0?'over':'left')+'</div><p class="sp-help">of '+dual(a.limit,rate)+' budget</p><div class="sp-track" role="img" aria-label="'+esc(name+', spent '+money(a.used)+', remaining '+money(a.left))+'">'+pieces+'</div>'+legend(shown.map((r,i)=>[r.name,PALETTE[i%PALETTE.length]]).concat([['Remaining','#9ca3af']]))+bars(a.retailers,10)+(a.left<0?'<p class="sp-callout">Over budget by '+money(-a.left)+'</p>':''),'');
   }
-  function render(){
+  function render(motion=''){
     if(!snapshot){auth();return}
+    root.dataset.spMotion=reduceMotion()?'':motion;
     const a=analyse(snapshot,showPending),settled=analyse(snapshot,false),liquidity=analyse(snapshot,true),today=a.today,daily=a.daily;
     const legDaily=daily.filter(r=>(selectedLeg==='all'||legFor(r.date)===selectedLeg)&&(!selectedDay||r.date===selectedDay));
     const totalScoped=sum(legDaily,amount),scope=selectedDay?dateLabel(selectedDay):selectedLeg==='all'?'All dates':LEGS.find(l=>l.id===selectedLeg)?.name||'Undated';
@@ -238,10 +250,10 @@
     root.querySelectorAll('[data-sp-currency]').forEach(button=>button.onclick=()=>changeCardCurrency(button,a.fx));
     root.querySelector('[data-sp-refresh]').onclick=()=>load();
     root.querySelector('[data-sp-lock]').onclick=()=>{writeSession(null);snapshot=null;auth('Dashboard locked.')};
-    root.querySelector('[data-sp-leg]').onchange=e=>{selectedLeg=e.target.value;selectedDay='';render()};
-    root.querySelector('[data-sp-pending]').onchange=e=>{showPending=e.target.checked;render()};
-    root.querySelector('[data-sp-clear]')?.addEventListener('click',()=>{selectedDay='';render()});
-    root.querySelectorAll('[data-sp-day]').forEach(b=>b.onclick=()=>{selectedDay=b.dataset.spDay;selectedLeg='all';render();root.querySelector('.sp-filter')?.scrollIntoView({behavior:'smooth',block:'center'})});
+    root.querySelector('[data-sp-leg]').onchange=e=>{selectedLeg=e.target.value;selectedDay='';render('charts')};
+    root.querySelector('[data-sp-pending]').onchange=e=>{showPending=e.target.checked;render('charts')};
+    root.querySelector('[data-sp-clear]')?.addEventListener('click',()=>{selectedDay='';render('charts')});
+    root.querySelectorAll('[data-sp-day]').forEach(b=>b.onclick=()=>{selectedDay=b.dataset.spDay;selectedLeg='all';render('charts');root.querySelector('.sp-filter')?.scrollIntoView({behavior:reduceMotion()?'auto':'smooth',block:'center'})});
   }
   function activate(){if(document.getElementById('panel-spend')?.classList.contains('active')){if(snapshot)render();else if(readSession())load();else if(!root.firstChild)auth()}}
   const panel=document.getElementById('panel-spend');
