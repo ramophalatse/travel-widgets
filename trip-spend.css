@@ -70,3 +70,36 @@
 #panel-spend [data-sp-currency-card] .sp-bar-row{grid-template-columns:minmax(0,1.15fr) minmax(24px,1fr) auto}
 #panel-spend [data-sp-currency-card] .sp-table td .sp-currency-value{white-space:nowrap;font-variant-numeric:tabular-nums}
 @media(pointer:coarse){#panel-spend .sp-currency-switch{min-height:40px}}
+
+/* Microinteractions: short, purposeful, and entirely optional for reduced motion. */
+#panel-spend .sp-currency-switch{position:relative;isolation:isolate;transition:border-color 140ms ease,transform 110ms ease}
+#panel-spend .sp-currency-switch::before{content:"";position:absolute;z-index:0;top:3px;bottom:3px;left:3px;width:calc((100% - 8px)/2);background:var(--accent);border-radius:999px;transform:translateX(0);transition:transform 180ms cubic-bezier(.2,.72,.24,1)}
+#panel-spend .sp-currency-switch[aria-checked="true"]::before{transform:translateX(calc(100% + 2px))}
+#panel-spend .sp-currency-switch span{position:relative;z-index:1;transition:color 140ms ease}
+#panel-spend .sp-currency-switch[aria-checked="false"] span:first-child,#panel-spend .sp-currency-switch[aria-checked="true"] span:last-child{background:transparent}
+#panel-spend .sp-currency-value{display:inline-block}
+#panel-spend .sp-currency-note{opacity:1;transition:opacity 150ms ease,visibility 150ms ease}
+#panel-spend .sp-currency-note[hidden]{display:block;opacity:0;visibility:hidden;pointer-events:none}
+#panel-spend .sp-btn{position:relative;transition:background-color 140ms ease,border-color 140ms ease,transform 110ms ease}
+#panel-spend .sp-btn:not(:disabled):active,#panel-spend .sp-currency-switch:not(:disabled):active{transform:scale(.97)}
+#panel-spend .sp-btn[aria-busy="true"]{color:transparent;cursor:wait}
+#panel-spend .sp-btn[aria-busy="true"]::after{content:"";position:absolute;top:50%;left:50%;width:15px;height:15px;margin:-7.5px 0 0 -7.5px;border:2px solid var(--border2);border-top-color:var(--accent);border-radius:50%;animation:sp-spin .7s linear infinite}
+#panel-spend .sp-day button{transition:color 140ms ease,transform 110ms ease}
+#panel-spend .sp-day button:active{transform:scale(.95)}
+@media(hover:hover){#panel-spend .sp-currency-switch:not(:disabled):hover{border-color:var(--accent)}#panel-spend .sp-day button:hover{color:var(--accent)}#panel-spend .sp-details summary:hover{text-decoration:underline;text-underline-offset:3px}}
+@keyframes sp-spin{to{transform:rotate(360deg)}}
+@keyframes sp-enter{from{opacity:.65;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+@keyframes sp-grow-x{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes sp-grow-y{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@media(prefers-reduced-motion:no-preference){
+  #panel-spend [data-sp-motion="intro"] .sp-card{animation:sp-enter 170ms cubic-bezier(.2,.72,.24,1) both}
+  #panel-spend [data-sp-motion="intro"] .sp-mini i,
+  #panel-spend [data-sp-motion="charts"] [data-sp-currency-card] .sp-mini i{transform-origin:left center;animation:sp-grow-x 240ms cubic-bezier(.2,.72,.24,1) both}
+  #panel-spend [data-sp-motion="intro"] .sp-day-group i,
+  #panel-spend [data-sp-motion="charts"] .sp-day-group i{transform-origin:center bottom;animation:sp-grow-y 240ms cubic-bezier(.2,.72,.24,1) both}
+}
+@media(prefers-reduced-motion:reduce){
+  #panel-spend .sp-currency-switch,#panel-spend .sp-currency-switch::before,#panel-spend .sp-currency-switch span,#panel-spend .sp-currency-note,#panel-spend .sp-btn,#panel-spend .sp-day button{transition:none}
+  #panel-spend .sp-btn:not(:disabled):active,#panel-spend .sp-currency-switch:not(:disabled):active,#panel-spend .sp-day button:active{transform:none}
+  #panel-spend .sp-btn[aria-busy="true"]::after{animation:none}
+}
