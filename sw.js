@@ -19,7 +19,7 @@
    never change and are media like any other. The page sends the list it uses
    (SAVE_URLS) and they are kept in MEDIA alongside the manifest's files. */
 
-const SHELL = 'ti-shell-v42';
+const SHELL = 'ti-shell-v43';
 const MEDIA = 'ti-media-v12';
 const SCOPE = new URL(self.registration.scope);
 
@@ -29,8 +29,8 @@ const SHELL_URLS = [
   'trip-savings-schedule.html',
   'trip-weather.css',
   'trip-weather.js',
-  'trip-spend.js?v=42',
-  'trip-spend.css?v=42',
+  'trip-spend.js?v=43',
+  'trip-spend.css?v=43',
   'rssc-asia-2028-itinerary.html',
   'rssc-asia-2028.webmanifest',
   'offline-manifest.json',
