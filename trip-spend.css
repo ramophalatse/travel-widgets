@@ -104,40 +104,44 @@
   #panel-spend .sp-btn[aria-busy="true"]::after{animation:none}
 }
 
-/* A mechanical split-flap readout, styled like a compact bank instrument. */
-#panel-spend .sp-balance-hero{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;background:radial-gradient(ellipse at 80% 0%,#343838 0%,#222626 38%,#141717 100%);color:#f4f4ef;border:1px solid #373b3a;border-radius:var(--radius,14px);padding:clamp(1rem,3vw,1.55rem);margin:0 0 .85rem;box-shadow:inset 0 1px 0 #ffffff12,0 5px 16px #00000012}
-#panel-spend .sp-balance-copy{min-width:0;flex:1 1 10rem}
-#panel-spend .sp-balance-kicker{font-size:.63rem;font-weight:650;letter-spacing:.19em;color:#a6b4af;margin:0 0 .45rem}
-#panel-spend .sp-balance-hero h2{color:#f4f4ef;font-size:clamp(1.25rem,2.8vw,1.65rem);letter-spacing:-.035em}
-#panel-spend .sp-balance-caption{color:#c0c9c5;font-size:.77rem;margin:.35rem 0 0}
-#panel-spend .sp-balance-readout{margin-inline-start:auto;min-width:0;max-width:100%}
-#panel-spend .sp-flap-shell{border:1px solid #090b0b;border-radius:9px;background:#101212;padding:.16em;box-shadow:0 1px 1px #ffffff1c,inset 0 2px 8px #000d;font:700 clamp(1.6rem,5.5vw,3.6rem)/1 var(--sans);font-variant-numeric:tabular-nums;max-width:100%;box-sizing:border-box}
-#panel-spend .sp-flap-digits{display:flex;align-items:center;justify-content:center;gap:.065em;width:max-content;max-width:100%}
-#panel-spend .sp-flap-tile{position:relative;display:block;width:.82em;height:1.18em;flex:0 1 .82em;min-width:0;border-radius:.09em;perspective:4em;isolation:isolate;box-shadow:0 2px 4px #000b}
-#panel-spend .sp-flap-face{position:absolute;left:0;right:0;height:50%;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:linear-gradient(180deg,#505555,#343838);border:1px solid #ffffff15;box-sizing:border-box;color:#eceeea;text-shadow:0 1px 2px #0008}
-#panel-spend .sp-flap-face span{position:absolute;left:0;right:0;height:1.18em;display:flex;align-items:center;justify-content:center;line-height:1;font-weight:730}
-#panel-spend .sp-flap-upper{top:0;border-radius:.09em .09em 0 0;border-bottom:0;transform-origin:bottom center}
-#panel-spend .sp-flap-upper span{top:0}
-#panel-spend .sp-flap-lower{bottom:0;border-radius:0 0 .09em .09em;background:linear-gradient(180deg,#292d2d,#373b3b);border-top:0;transform-origin:top center}
-#panel-spend .sp-flap-lower span{bottom:0}
-#panel-spend .sp-flap-tile::after{content:"";position:absolute;top:50%;left:0;right:0;height:1px;background:#111;box-shadow:0 1px 0 #ffffff12;z-index:5;pointer-events:none}
-#panel-spend .sp-flap-separator{font-size:.7em;line-height:1;align-self:flex-end;color:#cbd1cd;padding:0 .015em .17em;flex-shrink:0}
-#panel-spend .sp-balance-meta{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.3rem .85rem;color:#b7c2bc;font-size:.67rem;line-height:1.3;margin:.45rem .1rem 0}
-#panel-spend .sp-balance-meta strong{font-size:.78rem;color:#e4eae6;font-weight:650;font-variant-numeric:tabular-nums}
+
+/* Split-flap instrument and vector Global Account card. */
+#panel-spend .sp-balance-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.04fr);align-items:center;gap:clamp(1rem,3vw,2.2rem);background:radial-gradient(ellipse at 8% 0%,#293233 0%,#1b2122 43%,#111415 100%);color:#f4f4ef;border:1px solid #383e3f;border-radius:var(--radius,14px);padding:clamp(1rem,2.4vw,1.65rem);margin:0 0 .85rem;box-shadow:inset 0 1px 0 #ffffff12,0 5px 16px #00000016}
+#panel-spend .sp-balance-identity{display:flex;align-items:center;gap:clamp(.8rem,1.6vw,1.35rem);min-width:0}
+#panel-spend .sp-global-card{display:block;width:clamp(8rem,17vw,14rem);max-width:49%;height:auto;flex:0 0 auto;filter:drop-shadow(0 6px 7px #0007)}
+#panel-spend .sp-balance-copy{min-width:0;flex:1}
+#panel-spend .sp-balance-kicker{font-size:.65rem;font-weight:650;letter-spacing:.15em;color:#a5b6b5;margin:0 0 .48rem}
+#panel-spend .sp-balance-hero h2{color:#f4f4ef;font-size:clamp(1.25rem,2.8vw,1.75rem);letter-spacing:-.035em}
+#panel-spend .sp-balance-caption{color:#c0c9c5;font-size:.77rem;line-height:1.45;margin:.4rem 0 0}
+#panel-spend .sp-balance-readout{min-width:0;container-type:inline-size}
+#panel-spend .sp-flap-shell{width:max-content;max-width:100%;margin-inline:auto;border:1px solid #080a0a;border-radius:10px;background:linear-gradient(145deg,#070909,#141617 70%,#090b0b);padding:.15em .19em;box-shadow:0 1px 1px #ffffff1c,inset 0 2px 9px #000e;font-family:Arial,Helvetica,sans-serif;font-weight:700;font-size:clamp(1.5rem,5.2vw,4.8rem);font-size:min(4.8rem,calc((100cqw - 8px) / var(--sp-flap-units)));line-height:1;font-variant-numeric:tabular-nums;box-sizing:border-box}
+#panel-spend .sp-flap-digits{display:flex;align-items:center;justify-content:center;gap:.09em;width:max-content;margin:auto}
+#panel-spend .sp-flap-tile{position:relative;display:block;width:.86em;height:1.28em;flex:none;perspective:4em;isolation:isolate;border-radius:.07em;background:#222628;box-shadow:0 2px 5px #000e}
+#panel-spend .sp-flap-face{position:absolute;inset:0;display:grid;place-items:center;box-sizing:border-box;border-radius:.07em;font-family:Arial,Helvetica,sans-serif;font-size:1em;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;color:#f3f4f4;background:linear-gradient(to bottom,#404547 0%,#303436 49.99%,#282c2d 50%,#333638 100%);box-shadow:inset 0 1px 1px #ffffff34,inset 0 -1px 1px #0007;text-shadow:0 1px 1px #0b0c0d90;backface-visibility:hidden;-webkit-backface-visibility:hidden;transform-origin:50% 50%}
+#panel-spend .sp-flap-base{z-index:1}
+#panel-spend .sp-flap-old-top{clip-path:inset(0 0 50% 0)}
+#panel-spend .sp-flap-old-bottom,#panel-spend .sp-flap-new-bottom{clip-path:inset(50% 0 0 0)}
+#panel-spend .sp-flap-seam{position:absolute;top:50%;left:0;right:0;height:1px;background:#070808;z-index:5;pointer-events:none}
+#panel-spend .sp-flap-tile::before,#panel-spend .sp-flap-tile::after{content:"";position:absolute;top:50%;transform:translateY(-50%);width:.075em;height:.22em;border-radius:.025em;z-index:6;background:repeating-linear-gradient(0deg,#030404 0px,#3e4446 1px,#161a1b 2px,#0a0a0a 3px);box-shadow:0 0 1px #000;pointer-events:none}
+#panel-spend .sp-flap-tile::before{left:-.035em}
+#panel-spend .sp-flap-tile::after{right:-.035em}
+#panel-spend .sp-flap-separator{font-family:Arial,Helvetica,sans-serif;font-size:.68em;line-height:1;align-self:flex-end;color:#d3d8d9;padding:0 .005em .20em;flex-shrink:0}
+#panel-spend .sp-flap-dollar{font-size:.55em;align-self:center;padding:0 .03em 0 0;color:#cbd4d4}
+#panel-spend .sp-balance-meta{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.3rem 1rem;color:#a8b5b6;font-size:.69rem;line-height:1.3;margin:.55rem auto 0;max-width:25rem}
+#panel-spend .sp-balance-meta strong{font-size:.85rem;color:#e4eae6;font-weight:650;font-variant-numeric:tabular-nums}
 @keyframes sp-flap-top{0%{transform:rotateX(0deg)}100%{transform:rotateX(-90deg);visibility:hidden}}
 @keyframes sp-flap-bottom{0%{transform:rotateX(90deg)}100%{transform:rotateX(0deg);visibility:hidden}}
 @keyframes sp-flap-old-lower{0%,99%{visibility:visible}100%{visibility:hidden}}
 @media(prefers-reduced-motion:no-preference){
   #panel-spend .sp-flap-old-bottom{z-index:2;animation:sp-flap-old-lower 180ms steps(1,end) var(--sp-flap-delay) both}
   #panel-spend .sp-flap-old-top{z-index:4;animation:sp-flap-top 180ms ease-in var(--sp-flap-delay) both}
-  #panel-spend .sp-flap-new-bottom{z-index:3;animation:sp-flap-bottom 200ms ease-out calc(var(--sp-flap-delay) + 180ms) both}
+  #panel-spend .sp-flap-new-bottom{z-index:3;animation:sp-flap-bottom 220ms ease-out calc(var(--sp-flap-delay) + 180ms) both}
 }
 @media(prefers-reduced-motion:reduce){#panel-spend .sp-flap-old-bottom,#panel-spend .sp-flap-old-top,#panel-spend .sp-flap-new-bottom{display:none}}
-@media(max-width:520px){
-  #panel-spend .sp-balance-hero{gap:.85rem}
-  #panel-spend .sp-balance-readout{margin-inline:auto;width:100%}
-  #panel-spend .sp-flap-shell{font-size:clamp(1.25rem,6.8vw,2.4rem)}
-  #panel-spend .sp-flap-digits{margin:auto}
+@media(max-width:760px){
+  #panel-spend .sp-balance-hero{grid-template-columns:1fr;gap:1rem}
+  #panel-spend .sp-global-card{width:clamp(8rem,27vw,12rem)}
+  #panel-spend .sp-flap-shell{font-size:clamp(1.5rem,7.5vw,4rem);font-size:min(4.3rem,calc((100cqw - 8px) / var(--sp-flap-units)))}
 }
 #panel-spend .sp-day button[aria-pressed="true"]{background:var(--accent);color:white;border-radius:4px;padding:2px 4px}
 #panel-spend .sp-day button[aria-pressed="true"] small{color:inherit}
