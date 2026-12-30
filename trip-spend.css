@@ -52,3 +52,6 @@
 #panel-spend .sp-card .sp-value{white-space:normal;line-height:1.35}
 #panel-spend .sp-zar{display:inline-block;white-space:nowrap;vertical-align:super;font-family:var(--sans);font-size:.58em;line-height:1.15;color:var(--text2);font-weight:600;letter-spacing:0;margin-inline-start:.35em;font-variant-numeric:tabular-nums}
 #panel-spend .sp-help .sp-zar,#panel-spend .sp-mono .sp-zar{font-size:.76em}
+
+#panel-spend .sp-auth .sp-remember{display:flex;align-items:center;gap:.5rem;cursor:pointer;grid-template-columns:auto 1fr;min-height:34px}
+#panel-spend .sp-auth .sp-remember input{width:1rem;height:1rem;accent-color:var(--accent)}
